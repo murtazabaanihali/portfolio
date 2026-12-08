@@ -6,7 +6,7 @@ const policyFiles = {
 } as const;
 
 export async function getPolicyContent(type: keyof typeof policyFiles): Promise<string> {
-  const url = cdnUrl(`assets/plocies/${policyFiles[type]}`);
+  const url = cdnUrl(`assets/policies/${policyFiles[type]}`);
   // Use the media CDN's cache without pinning policy content to an app build.
   const response = await fetch(url, { cache: "no-store" });
 
