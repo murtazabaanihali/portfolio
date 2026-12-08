@@ -14,7 +14,7 @@ publishedAt: null
 updatedAt: null
 cover:
   src: "./cover.png"
-  alt: "Minimalist technical line drawing of a modular system architecture on warm textured paper"
+  alt: "Two-color risograph woodcut print of interlocking modular drawers on matte charcoal paper"
 ---
 
 When building content platforms, the cleanest architecture is often the simplest: ordinary Markdown files, structured object storage, and a single active manifest.
@@ -53,4 +53,4 @@ await service.publish("./my-post/post.md", { coverPath: "./my-post/cover.png" })
 
 ## Clean Visuals Over AI Slop
 
-Technical and professional writing deserves thoughtful visual accompaniment. Rather than relying on generic AI stock art—glowing neon lines, robot hands, or sci-fi clichés—opt for restrained architectural sketches, clean geometric posters, or fine-line ink drawings that respect the reader's attention.
+Technical and professional writing deserves thoughtful visual accompaniment. Rather than relying on generic AI stock art or bright white paper cards that clash with dark mode, opt for restrained 2-color risograph woodcut emblems on matte charcoal-obsidian paper—centered cleanly for both 16:9 heroes and 1:1 feed thumbnails.

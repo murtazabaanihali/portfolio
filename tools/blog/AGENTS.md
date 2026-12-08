@@ -108,7 +108,7 @@ publishedAt: null
 updatedAt: null
 cover:
   src: "./cover.png"
-  alt: "Minimalist technical ink drawing of modular architecture on warm textured paper"
+  alt: "Two-color risograph woodcut print of interlocking modular drawers on matte charcoal paper"
 ---
 ```
 
@@ -157,58 +157,66 @@ Here is the system boundary:
 
 Every article must have an impressive, high-quality, professional cover image. Content will be provided externally by the working agent.
 
-### ⛔ What Is Strictly Forbidden (AI Slop & Sci-Fi Clichés)
+### ⛔ What Is Strictly Forbidden (AI Slop, Bright Stickers & Sci-Fi Clichés)
 
 Do **NOT** generate or accept:
+- **No bright white / cream paper backgrounds**: Never use off-white cardstock, raw linen, ivory paper, or bright pastel grounds — they render like harsh white stickers pasted onto the blog's dark `#09090b` cards.
 - **No glowing neon / cyberpunk**: No neon blues, purples, Tron grids, floating digital particles, matrix green rain, or glowing wires.
 - **No sci-fi tropes**: No robot hands touching holograms, glowing cyborg brains in glass spheres, floating VR headsets, or laser circuits.
 - **No generic AI bloat**: No glossy 3D plastic spheres, floating abstract cubes, corporate stock vector people with oversized limbs, or fake UI screenshots with unreadable gibberish text.
-- **No sterile CAD wireframes**: Avoid generic drafting compasses or mechanical diagrams without narrative context.
+- **No cluttered wide scenes or sterile CAD wireframes**: Avoid multi-object landscapes, tiny busy details, or generic compasses/blueprints that turn muddy when cropped to a `64×64` or `96×96` square thumbnail.
 
-### Approved Editorial Visual Styles
+### Unified Cover Style: Obsidian Printshop (Dark Risograph & Linocut)
 
-Choose from one of these four refined aesthetic directions, inspired by elite publications (*Stripe Press*, *Monocle*, *The New Yorker*, *Bauhaus*):
+Every cover uses **one cohesive dark-native publication aesthetic** inspired by *Stripe Press Dark Edition*, *Anthropic Research*, and *Criterion Collection* slipcases: a bold, tactile 2-color spot-ink woodcut/risograph emblem printed on deep matte charcoal-obsidian paper (`#111114`).
 
-#### 1. Stripe Press Risograph & Vintage Technical Manual (Architecture, Cloud, DB, Systems)
-Abstract intellectual book cover; vintage technical manual meets modern indie publishing.
-- **Formula**:
-  `"Stripe Press book cover illustration, risograph print aesthetic, [punchy intellectual metaphor for concept], 2-color spot ink in deep cobalt blue and warm terracotta, halftone stipple shading, subtle ink misregistration, tactile speckled heavy off-white cardstock, retro-futuristic technical minimalism, strong graphic silhouette, generous negative space, no text, 16:9 aspect ratio"`
-- **Example**: Interlocking modular archival filing drawers sliding open to reveal crisp vellum paper folios.
+#### Mandatory Composition & Aspect Ratio Rules
+- **1:1 Center-Safe Emblem**: The blog listing (`PostRow`) crops covers to `1:1` (`64×64` / `96×96`), related posts use `3:2`, the featured card uses `~16:10`, and the article page shows the full `16:9`. Place **one strong, unmistakable graphic emblem inside the center 55% square** so it reads cleanly at `64px`, and keep the left and right edges as quiet, dark textured negative space.
+- **Zero Text / Lettering**: No titles, labels, badges, or fake typography anywhere in the artwork.
 
-#### 2. Monocle Mid-Century Flat Editorial (Operations, Founders, SaaS, Commerce)
-Sophisticated European graphic editorial; flat gouache silhouettes, architectural shadows, and tactile workspace objects.
-- **Formula**:
-  `"Monocle magazine editorial illustration, mid-century modern graphic art, [tangible physical objects or setting for concept], flat gouache shapes, muted earthy palette of slate grey, olive drab, warm amber, and raw linen, hard-edge architectural cast shadows, sophisticated editorial minimalism, generous negative space, no text, 16:9 aspect ratio"`
-- **Example**: A craftsman's tidy workbench with specialized hand tools neatly aligned alongside blueprints.
+#### Prompt Formula
 
-#### 3. The New Yorker Editorial Spot Illustration (Academic, Culture, Essays, Ethics, Viva)
-Cultured, observational editorial cartooning; loose dip-pen ink linework with pale sepia and watercolor washes.
-- **Formula**:
-  `"New Yorker editorial spot illustration, loose fluid dip-pen and ink drawing, [wry or insightful visual metaphor for concept], delicate monochrome linework with pale sepia and watercolor wash pooling, off-white textured cartridge paper, cultured literary publication art, generous negative space, no text, 16:9 aspect ratio"`
-- **Example**: An olive branch resting across balanced brass legal scales atop an embossed parchment document.
+```text
+Dark-mode editorial book cover illustration, 2-color risograph and woodblock linocut print on deep matte charcoal-obsidian paper (#111114). Centered bold graphic emblem of [single sharp physical or mechanical metaphor], printed exclusively in warm bone-ivory (#EDE8DD) and [category mineral accent ink] with tactile stipple halftone grain and subtle ink misregistration. Strong centered silhouette occupying the middle 1:1 square with quiet dark empty margins on left and right. Editorial minimalism, no glowing effects, no neon, no text, no letters, no numbers, 16:9 aspect ratio.
+```
 
-#### 4. Constructivist Geometric Bauhaus Poster (Algorithms, Data, Statistics, Math)
-Swiss/Bauhaus asymmetric poster design minus text; bold graphic forms in spatial tension and matte earth-tone color fields.
-- **Formula**:
-  `"Swiss style modern constructivist graphic art, minimalist geometric abstraction of [mathematical or systemic concept], bold asymmetric composition of intersecting matte color planes in raw sienna, deep charcoal, and warm cream linen, clean structural vector geometry, generous negative space, high-end editorial poster, no text, 16:9 aspect ratio"`
-- **Example**: A branching B-tree hierarchy carving precise transit channels through a dense geometric grid.
+#### Category Mineral Accent Ink Map
+
+Keep the entire `/blog` feed visually unified by pairing warm bone-ivory (`#EDE8DD`) primary ink with **one muted mineral accent ink** based on the post's `category`:
+
+| Category | Accent Ink | Hex |
+| --- | --- | --- |
+| `engineering`, `developer-experience` | Slate Cobalt | `#5C82A8` |
+| `cloud-performance`, `technology` | Burnt Terracotta | `#D46542` |
+| `ai-agents`, `ai-news` | Warm Ochre | `#D19A4A` |
+| `building-products`, `design-accessibility` | Muted Vermilion | `#C85A3A` |
+| `founder-notes`, `perspectives` | Sage Olive | `#7B9A84` |
+| `marketing-growth`, `business-ecommerce` | Antique Copper | `#B87B4C` |
+
+#### Concrete Metaphor Examples
+- **API Pentesting / Security (`cloud-performance`)**: An intricate concentric mechanical vault dial probed by a single delicate caliper needle, printed in bone-ivory and burnt terracotta (`#D46542`) on matte charcoal-obsidian paper.
+- **Modular Publishing Pipeline (`engineering`)**: Precision interlocking archival filing drawers sliding open to reveal crisp folded folios, printed in bone-ivory and slate cobalt (`#5C82A8`) on matte charcoal-obsidian paper.
+- **Agent Orchestration (`ai-agents`)**: A weighted brass balance beam connecting two interlocking clockwork escapements, printed in bone-ivory and warm ochre (`#D19A4A`) on matte charcoal-obsidian paper.
+- **Solo Founder Trade-Offs (`founder-notes`)**: A quiet carved stone plumb bob suspended cleanly above a notched wooden gauge, printed in bone-ivory and sage olive (`#7B9A84`) on matte charcoal-obsidian paper.
 
 ---
 
 ### Automated Cover Generation & Cropping Pipeline
 
-The project uses **FLUX.1 Schnell** via Pollinations.ai with the key saved in `.env` (`POLLINATIONS_API_KEY`).
+**Preferred (fast, reliable, no watermarks):** Use the built-in `generate_image` tool (`gemini-3.1-flash-image`, `aspectRatio: "16:9"`, saved under `.pi/generated-images/`) when available. Clean up `.pi/generated-images/` after publishing.
 
-#### Generation Script & Post-Processing (Sharp 16:9 Crop)
+**Fallback (Pollinations.ai FLUX.1 Schnell):** Uses `POLLINATIONS_API_KEY` in `.env`. Because `gen.pollinations.ai` can stall or rate-limit on `POST /v1/images/generations`:
+- Keep the request body minimal for `black-forest-labs/flux.1-schnell`: pass only `{ model, prompt, size: "1024x576" }`. Do **not** pass `quality` or `output_format` (per the Pollinations OpenAPI spec, those belong to other models and can stall `flux.1-schnell`).
+- Generate covers **sequentially** (e.g. a `for...of` loop) rather than firing parallel `Promise.all` requests, and always set an explicit `timeout` on the `bash` tool.
+- Wrap `fetch` + `res.json()` in a `Promise.race` / `AbortController` timeout (e.g. 45s) and check `res.ok` so stalled requests fail fast.
+- **Avoid `sharp` PNG/file-path deadlocks in Bun:** In Bun, `sharp(filePath)` and `.png().toBuffer()` can deadlock libvips worker threads—especially in the same process after `fetch`. Either run the `sharp` crop step in `node`, or pass an in-memory `Buffer` to `sharp(rawBuf)...webp().toBuffer()` (never `.png()` or file paths in Bun).
+- Visually inspect every generated cover with `read` before publishing to reject bright/cream background blocks, stray numerals/text, or off-center emblems.
 
-Raw generated images from FLUX are `1024x576`. To remove any corner watermarks or signatures while preserving exact 16:9 aspect ratio, crop with `sharp`:
+Raw generated images from FLUX are `1024x576` (returned as JPEG in `data[0].b64_json`). To remove any corner watermarks or signatures while preserving exact 16:9 aspect ratio, fetch sequentially with Bun/curl and crop with `sharp` in `node` (or `.webp()` from a `Buffer`):
 
 ```typescript
-import sharp from "sharp";
-
+// Step 1: Fetch 1024x576 sequentially via FLUX.1 Schnell (keep payload minimal)
 const key = process.env.POLLINATIONS_API_KEY;
-
-// 1. Generate 1024x576 via FLUX.1 Schnell
 const res = await fetch("https://gen.pollinations.ai/v1/images/generations", {
   method: "POST",
   headers: {
@@ -220,20 +228,20 @@ const res = await fetch("https://gen.pollinations.ai/v1/images/generations", {
     prompt: promptText,
     size: "1024x576",
   }),
+  signal: AbortSignal.timeout(45_000),
 });
 
+if (!res.ok) {
+  throw new Error(`Image generation failed: ${res.status} ${await res.text()}`);
+}
+
 const data = await res.json();
-const rawBuf = Buffer.from(data.data[0].b64_json, "base64");
+await Bun.write("./cover-raw.jpg", Buffer.from(data.data[0].b64_json, "base64"));
 
-// 2. Crop to 896x504 (exact 16:9) to trim 80px right and 48px bottom (removes watermarks)
-const croppedPng = await sharp(rawBuf)
-  .extract({ left: 48, top: 24, width: 896, height: 504 })
-  .png()
-  .toBuffer();
+// Step 2: Crop to 896x504 (exact 16:9) in Node (avoids Bun libvips PNG/file-path hangs)
+// node -e 'require("sharp")("./cover-raw.jpg").extract({ left: 48, top: 24, width: 896, height: 504 }).png().toFile("./cover.png")'
 
-await Bun.write("./cover.png", croppedPng);
-
-// 3. Update blog post (CLI automatically compresses to WebP, uploads to R2, updates manifest & DB)
+// Step 3: Visually inspect ./cover.png, then publish or update:
 // bun run blog update <slug> --cover ./cover.png --cover-alt "<alt>"
 ```
 
@@ -249,6 +257,7 @@ await Bun.write("./cover.png", croppedPng);
 ## 5. Writing Quality & Editorial Standards
 
 - **Finished Reader-Facing Prose**: Write complete, well-reasoned articles. Avoid outlines, questionnaires, placeholders, or corporate filler.
+- **Natural, Variable Length**: Vary length and structure organically to fit the subject—never force posts in a batch into the same word count or identical heading/table template. Concise news takes, sharp single-point opinions, or focused tips can be short (~350–600 words); standard analyses can sit around ~700–1,000 words; deep technical guides, worked examples, or architectural breakdowns can run 1,200–2,000+ words when the substance earns it. Stop when the point is made—never pad a short topic or artificially compress a deep one.
 - **Engaging Voice**: Direct, conversational, and specific. Open with the substantive news, central argument, or tension—do not start with generic "In today's fast-paced digital world" openings.
 - **Accurate Claims**: Do not invent benchmarks, customer quotes, or test results. Explain principles with concrete, supported examples.
 - **Clean Markdown**: Use standard GFM headings (`##`, `###`), tables, fenced code blocks, and blockquotes. Never use `<h1>` in the body (the page renders the title).
