@@ -24,7 +24,6 @@ interface BlogListingProps {
 interface CategoryFilter {
   slug: string;
   name: string;
-  count: number;
 }
 
 export function BlogListing({
@@ -115,14 +114,10 @@ export function BlogListing({
   const listedPosts = featured ? posts.slice(1) : posts;
   const showPagination = page > 1 || data?.hasMore;
 
-  // Sidebar category filters: all categories with post counts from the current
-  // result set; "All" gets the total count of posts on this query.
+  // Sidebar category filters: all available categories, without post counts.
   const categoryFilters: CategoryFilter[] = [
-    { slug: "all", name: "All", count: posts.length },
-    ...categories.map((c) => {
-      const count = posts.filter((p) => p.category === c.slug).length;
-      return { slug: c.slug, name: c.name, count };
-    }),
+    { slug: "all", name: "All" },
+    ...categories.map((c) => ({ slug: c.slug, name: c.name })),
   ];
 
   const activeCategoryName =
@@ -176,18 +171,13 @@ export function BlogListing({
                     onClick={() => handleCategoryClick(c.slug === "all" ? undefined : c.slug)}
                     aria-current={isActive ? "page" : undefined}
                     className={
-                      "flex shrink-0 items-center justify-between gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:w-full md:shrink md:gap-2 md:rounded-md md:px-3 md:py-2 md:text-sm " +
+                      "flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:w-full md:shrink md:rounded-md md:px-3 md:py-2 md:text-sm " +
                       (isActive
                         ? "bg-secondary font-medium text-secondary-foreground"
                         : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")
                     }
                   >
                     <span className="truncate">{c.name}</span>
-                    {!isPending && c.count > 0 && (
-                      <span className="tabular-nums text-[11px] text-muted-foreground/70 md:text-xs">
-                        {c.count}
-                      </span>
-                    )}
                   </button>
                 );
               })}

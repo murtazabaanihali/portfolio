@@ -11,6 +11,7 @@ import rehypeSlug from "rehype-slug";
 import { ArrowLeft } from "lucide-react";
 
 import { ArticleSkeleton } from "@/components/blog/article-skeleton";
+import { ArticleSocialLinks } from "@/components/blog/article-social-links";
 import { CopyLink } from "@/components/blog/copy-link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -63,16 +64,16 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
               {p.description}
             </p>
-            <div className="mt-7 flex items-center justify-between gap-6 border-y border-border py-4">
-              <div className="flex items-center gap-3 text-sm">
-                <Avatar className="size-9 font-mono text-xs font-semibold">
+            <div className="mt-7 border-y border-border py-4 text-sm">
+              <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4 sm:gap-y-0">
+                <Avatar className="row-span-2 size-9 self-start font-mono text-xs font-semibold sm:row-span-1 sm:self-center">
                   <AvatarFallback className="bg-muted text-muted-foreground">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
-                <div>
-                  <p className="font-medium">{p.author}</p>
-                  <p className="text-muted-foreground">
+                <div className="col-start-2 row-start-1 min-w-0">
+                  <p className="font-medium leading-5">{p.author}</p>
+                  <p className="mt-0.5 text-muted-foreground leading-5">
                     <time dateTime={p.publishedAt!}>
                       {formatDate(p.publishedAt!, "long")}
                     </time>
@@ -80,8 +81,13 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
                     {minutes} min read
                   </p>
                 </div>
+                <div className="col-start-2 row-start-2 sm:col-start-3 sm:row-start-1 sm:border-l sm:border-border sm:pl-4">
+                  <ArticleSocialLinks author={p.author} />
+                </div>
+                <div className="col-start-3 row-span-2 row-start-1 self-start sm:col-start-4 sm:row-span-1 sm:self-center">
+                  <CopyLink url={url} />
+                </div>
               </div>
-              <CopyLink url={url} />
             </div>
             <Image
               src={coverUrl(p.cover.src)}
