@@ -25,7 +25,7 @@ export function origin(value: string | undefined, name: string): string {
   }
   return url.origin;
 }
-const canonicalOrigin = "https://dev.dhem.io";
+export const canonicalOrigin = "https://dev.dhem.io";
 
 export function siteUrl(path = "/") {
   const configuredOrigin = origin(

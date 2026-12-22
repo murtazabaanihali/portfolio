@@ -1,23 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "portfolio",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-10-10",
-  "compatibility_flags": [
-    "nodejs_compat",
-    "global_fetch_strictly_public"
-  ],
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "assets": {
-    "directory": "build/worker-assets",
-    "binding": "ASSETS"
+    "directory": "build/site",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash"
   },
-  "images": {
-    "binding": "IMAGES"
-  },
-  "r2_buckets": [
-    { "binding": "BLOG_CONTENT", "bucket_name": "portfolio" }
-  ],
-  "observability": {
-    "enabled": true
-  }
+  "r2_buckets": [{ "binding": "BLOG_CONTENT", "bucket_name": "portfolio" }],
+  "observability": { "enabled": true }
 }

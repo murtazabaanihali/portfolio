@@ -1,6 +1,6 @@
 # Portfolio Blog Tool
 
-A lightweight, clean CLI tool for publishing Markdown blog posts to Cloudflare R2 with automatic CDN URL rewriting and Neon PostgreSQL metadata synchronization.
+A lightweight, clean CLI tool for publishing Markdown blog posts to Cloudflare R2 with automatic CDN URL rewriting and Dhem PostgreSQL metadata synchronization.
 
 Designed specifically for AI and automated agents: zero TUI dependencies, zero runtime AI bloat, single-command publishing, and a human-readable R2 folder structure.
 
@@ -8,8 +8,8 @@ Designed specifically for AI and automated agents: zero TUI dependencies, zero r
 
 ## Derived article data
 
-Publish, update, unpublish and delete refresh the affected public JSON, related
-posts, and `blog/{index.json,rss.xml,llms.txt}`. Never upload derived files by
+Publish, update, unpublish and delete refresh the affected article HTML, metadata, related
+posts, and `blog/{index.json,rss.xml,llms.txt,sitemap.xml}`. Never upload derived files by
 hand. After legacy migration or to repair a partial failure, validate then rebuild:
 
 ```sh
@@ -17,14 +17,14 @@ bun run blog derive --dry-run
 bun run blog derive --yes
 ```
 
-This reads only published manifest entries. It does not rewrite source content,
-the manifest, or DB rows. The browser fetches `post.md` and `meta.json` in
-parallel. Metadata includes SEO data, source key, reading time, TOC and related
-articles as `{ slug, imageKey }` pairs. After deploying the new reader, use `bun run blog derive --prune-articles --dry-run`
-then replace `--dry-run` with `--yes` to delete legacy `article.json` files.
-The media origin must permit
-CORS GET/HEAD from the site and local browser origins. Rebuilding all articles
-takes the publishing lock; avoid concurrent edits.
+Dry run validates and renders without writing. With --yes the tool takes the publishing
+lock, rebuilds article.html and meta.json for every published post, regenerates feeds,
+and reconciles portfolio.blog_posts if DATABASE_URL is set. Rows absent from the
+manifest become drafts. It does not rewrite Markdown or the manifest. Verify the
+bucket and DB target before running. Use --prune-articles only to remove old article.json.
+Ordinary writes sync only changed rows after R2 succeeds and invalidate only
+portfolio:v1:posts:latest on Dhem's Redis. If the mirror fails after publishing,
+fix connectivity and rerun derive --yes. No Worker deploy is needed.
 
 ## R2 Storage Structure
 
@@ -36,6 +36,8 @@ blog/
 └── posts/
     ├── scaling-sqlite/
     │   ├── post.md            # Finalized Markdown post with YAML frontmatter
+    │   ├── article.html       # Publish-time React and Markdown render
+    │   ├── meta.json          # Publication marker and metadata
     │   ├── cover.png          # Editorial cover illustration
     │   └── images/            # Inline images referenced in the article
     │       └── benchmark.png
@@ -84,7 +86,7 @@ The tool:
 5. Uploads inline `./images/` and rewrites Markdown references to CDN URLs.
 6. Uploads the finalized post to `blog/posts/<slug>/post.md`.
 7. Atomically updates `blog/manifest.json` under an absent-only lock (`blog/publishing.lock`).
-8. Updates the PostgreSQL database mirror (`blog_posts` table) if `DATABASE_URL` is configured.
+8. Updates the PostgreSQL database mirror (`portfolio.blog_posts` table) if `DATABASE_URL` is configured.
 
 ### Compress Images Standalone (Optional)
 
@@ -183,8 +185,9 @@ CLOUDFLARE_R2_SECRET_ACCESS_KEY="..."
 NEXT_PUBLIC_MEDIA_CDN_DOMAIN="https://content.example.com"
 NEXT_PUBLIC_APP_URL="https://example.com"
 
-# Optional Database Mirror
+# Local Dhem mirror and selective invalidation (not Worker bindings)
 DATABASE_URL="postgresql://..."
+REDIS_URL="rediss://..."
 ```
 
 ---

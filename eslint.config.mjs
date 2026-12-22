@@ -1,25 +1,17 @@
-import nextConfig from "eslint-config-next/core-web-vitals";
+import ts from "typescript-eslint";
+import hooks from "eslint-plugin-react-hooks";
 
-const eslintConfig = [
-  {
-    ignores: [
-      ".next/**",
-      ".open-next/**",
-      "node_modules/**",
-      ".work/**",
-      "dist/**",
-      "build/**",
-      "tools/**",
-    ],
-  },
-  ...nextConfig,
-  {
-    rules: {
-      "react/no-unescaped-entities": "off",
-      // Static Assets serve HTML, not Next.js client-navigation RSC payloads.
-      "@next/next/no-html-link-for-pages": "off",
+export default [
+    { ignores: ["node_modules/**", "tools/**", "build/**", ".*/**", "next-env.d.ts", "cloudflare-env.d.ts"] },
+    ...ts.configs.recommended,
+    {
+        files: ["**/*.{ts,tsx}"],
+        plugins: { "react-hooks": hooks },
+        rules: {
+            "react-hooks/rules-of-hooks": "error",
+            "react-hooks/exhaustive-deps": "warn",
+            "@typescript-eslint/no-explicit-any": "off",
+            "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+        },
     },
-  },
 ];
-
-export default eslintConfig;

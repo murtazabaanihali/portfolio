@@ -86,7 +86,7 @@ export function PolicyMarkdown({ content }: PolicyMarkdownProps) {
               {children}
             </blockquote>
           ),
-          code: ({ className, children, node, ...props }: any) => {
+          code: ({ className, children }) => {
             const isCodeBlock = /language-/.test(className || "");
             if (isCodeBlock) {
               return (

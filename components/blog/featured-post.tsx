@@ -13,7 +13,6 @@ export function FeaturedPost({ post }: { post: Post }) {
           <div className="grid md:grid-cols-2">
             <div className="relative aspect-[16/10] bg-muted sm:aspect-[16/9] md:aspect-auto md:min-h-[300px]">
               {/* Public CDN images bypass Next image cache so no extra freshness TTL. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={coverUrl(post.cover.src)}
                 alt={post.cover.alt}

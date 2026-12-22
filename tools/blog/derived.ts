@@ -1,3 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import Article from "../../components/blog/article";
+import { xml } from "../../lib/blog/public";
 import { articleInfo, parsePost, type Entry } from "../../lib/blog/contract";
 import { defaultAuthor, siteUrl } from "../../lib/blog/config";
 import { publishedIndex, rss } from "../../lib/blog/discovery";
@@ -57,15 +61,22 @@ export async function derive(storage: Pick<Storage, "get" | "put" | "remove">, p
       if (!source) throw new Error("Missing " + entry.key);
       const { meta, body } = parsePost(text(source));
       if (meta.slug !== post.slug) throw new Error("Slug mismatch: " + entry.key);
-      const payload = bytes(JSON.stringify({ meta: post, key: entry.key, ...articleInfo(body), related: after(entry) }));
+      const details = { ...articleInfo(body), related: after(entry) };
+      const html = renderToStaticMarkup(createElement(Article, { post, body, ...details }));
+      const payload = bytes(JSON.stringify({ meta: post, key: entry.key, ...details }));
       const prefix = "blog/posts/" + post.slug + "/";
       if (!dryRun) {
+        await storage.put(prefix + "article.html", bytes(html), "text/html; charset=utf-8");
         await storage.put(prefix + "meta.json", payload, "application/json");
       }
     }));
     for (const result of batch) if (result.status === "rejected") throw result.reason;
   }
+  const sitemap = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    posts.map(({ meta }) => `<url><loc>${xml(siteUrl("/blog/" + meta.slug))}</loc><lastmod>${xml(meta.updatedAt!)}</lastmod></url>`).join("") +
+    "</urlset>";
   const feeds = [
+    ["blog/sitemap.xml", sitemap, "application/xml"],
     ["blog/index.json", JSON.stringify(publishedIndex(posts)), "application/json"],
     ["blog/rss.xml", rss(posts), "application/rss+xml"],
     ["blog/llms.txt", llms(posts), "text/plain"],
@@ -74,6 +85,7 @@ export async function derive(storage: Pick<Storage, "get" | "put" | "remove">, p
     for (const [key, content, type] of feeds) await storage.put(key, bytes(content), type + "; charset=utf-8");
     for (const slug of old.keys()) {
       await storage.remove("blog/posts/" + slug + "/meta.json");
+      await storage.remove("blog/posts/" + slug + "/article.html");
       await storage.remove("blog/posts/" + slug + "/article.json");
     }
   }

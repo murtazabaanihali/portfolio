@@ -1,7 +1,7 @@
 "use client";
 
 import { Filter } from "lucide-react";
-import Image from "next/image";
+import { useState } from "react";
 
 import {
     Card,
@@ -14,14 +14,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PROJECT_FILTER_MAP } from "@/components/constant";
 import { getImageFullURL } from "@/lib/utils";
-import { ProjectGridSkeleton } from "./project-skeletons";
-import { useProjects } from "@/swr/projects";
 import { trackUmamiEvent } from "@/lib/analytics";
-import type { ProjectTag } from "@/lib/db/schema";
+import type { Project, ProjectTag } from "@/lib/api";
 
-export const ProjectsClientSide = () => {
-    const { data, error, isValidating, isLoadingMore, isLoading, loadMore, tag, onTag } = useProjects();
-    if (error) return <p role="alert">Could not load projects.</p>;
+export default function Projects({ catalog }: { catalog: Project[] }) {
+    const [tag, setTag] = useState<ProjectTag>();
+    const [limit, setLimit] = useState(12);
+    const filtered = tag ? catalog.filter(p => p.projectTags.includes(tag)) : catalog;
+    const onTag = (value?: ProjectTag) => {
+        setTag(value);
+        setLimit(12);
+    };
 
     return (
         <div className="container mx-auto px-4 max-w-6xl">
@@ -57,17 +60,15 @@ export const ProjectsClientSide = () => {
             </div>
 
             <div>
-                {isLoading && !data.projects ? (
-                    <ProjectGridSkeleton />
-                ) : data.projects?.length ? (
+                {filtered.length ? (
                     <div>
                         <div
                             id="projects"
                             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
                         >
-                            {data.projects.map((project) => (
+                            {filtered.slice(0, limit).map((project) => (
                                 <a
-                                    key={project.id}
+                                    key={project.slug}
                                     href={`/projects/${project.slug}`}
                                     className="group block h-full"
                                     onClick={() => {
@@ -86,15 +87,14 @@ export const ProjectsClientSide = () => {
                                 >
                                     <Card className="h-full overflow-hidden transition-colors hover:border-foreground/30 flex flex-col">
                                         <div className="aspect-video relative overflow-hidden bg-muted">
-                                            <Image
+                                            <img
                                                 src={getImageFullURL(
                                                     project.mainImage,
                                                     "/placeholder.svg?height=300&width=400&query=project-screenshot",
                                                 )}
                                                 alt={project.title}
-                                                fill
-                                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                                loading="lazy"
+                                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                                             />
                                         </div>
                                         <CardHeader className="flex-1 pb-3">
@@ -129,15 +129,12 @@ export const ProjectsClientSide = () => {
                             ))}
                         </div>
                         <div className="mt-12 flex justify-center">
-                            {!!data.more && (
+                            {filtered.length > limit && (
                                 <Button
                                     variant="secondary"
-                                    onClick={loadMore}
-                                    disabled={isValidating || isLoadingMore}
+                                    onClick={() => setLimit(n => n + 12)}
                                 >
-                                    {isLoadingMore
-                                        ? "Loading more projects…"
-                                        : "Load more"}
+                                    Load more
                                 </Button>
                             )}
                         </div>

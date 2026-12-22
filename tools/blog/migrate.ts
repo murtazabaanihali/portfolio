@@ -18,7 +18,8 @@ import {
 } from "../../lib/blog/contract";
 import { bytes, text, R2Storage, type Storage } from "./storage";
 import { hash, imageType } from "./images";
-import { syncPostToDb } from "./core";
+import { syncMirror } from "./mirror";
+import { derive } from "./derived";
 
 export type MigrationStats = {
   total: number;
@@ -191,8 +192,6 @@ export async function migrateBlogs(
 
         newPosts.push(newEntry);
 
-        // Sync to Neon DB mirror
-        await syncPostToDb(newEntry);
 
         stats.posts.push({
           slug,
@@ -218,6 +217,7 @@ export async function migrateBlogs(
       }
     }
 
+    if (stats.failed) throw new Error("Incomplete migration; public manifest and mirror not replaced.");
     // Write new clean blog/manifest.json
     const newManifest: Manifest = {
       version: 1,
@@ -229,12 +229,14 @@ export async function migrateBlogs(
     };
 
     manifestSchema.parse(newManifest);
+    await derive(storage, newManifest.posts);
     await storage.put(
       MANIFEST_KEY,
       bytes(JSON.stringify(newManifest, null, 2)),
       "application/json",
     );
 
+    await syncMirror(newManifest.posts);
     console.log(
       `Migration complete! Successfully migrated ${stats.migrated} / ${stats.total} posts to blog/posts/<slug>/ and updated blog/manifest.json.`,
     );

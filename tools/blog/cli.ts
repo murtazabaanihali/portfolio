@@ -26,7 +26,7 @@ Commands:
   list                                   List all published posts
   unpublish <slug> --yes                 Unpublish a post (removes from manifest)
   delete <slug> --yes                    Permanently delete a post and its files
-  derive [--dry-run | --yes] [--prune-articles]  Rebuild metadata and feeds; optionally remove legacy article.json
+  derive [--dry-run | --yes] [--prune-articles]  Rebuild HTML, metadata, feeds and Dhem mirror; optionally remove legacy article.json
   migrate [--yes] [--dry-run]            Migrate legacy blog/objects/ to blog/posts/<slug>/
   init --yes                             Initialize empty blog manifest in R2
   lock-status                            Check active publishing lock

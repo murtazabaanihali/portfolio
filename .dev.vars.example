@@ -1,15 +1,2 @@
-# Cloudflare Workers local development variables (.dev.vars)
-NEXTJS_ENV=development
-DATABASE_URL=
-RESEND_API_KEY=
-EMAIL_SENDER=
-NEXT_PUBLIC_APP_URL=https://dev.dhem.io
-NEXT_PUBLIC_CONTACT_EMAIL=
-NEXT_PUBLIC_MEDIA_CDN_DOMAIN=
-ANALYTICS_URL=
-ANALYTICS_WEBSITE_ID=
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
-# Public content configuration only; never S3/OpenRouter credentials.
-NEXT_PUBLIC_MEDIA_CDN_DOMAIN=
-BLOG_AUTHOR=Murtaza Baanihali
+# Optional Wrangler local override. Match the browser's VITE_API_URL in .env.
+VITE_API_URL=http://localhost:7009/api/portfolio/v1

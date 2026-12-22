@@ -22,7 +22,7 @@ import {
   type Post,
 } from "../../lib/blog/contract";
 import { bytes, text, Conflict, R2Storage, type Storage } from "./storage";
-import { Redis } from "@upstash/redis";
+import { syncMirror } from "./mirror";
 import {
   hash,
   imageType,
@@ -168,121 +168,6 @@ export async function findPostsInDir(dir: string): Promise<string[]> {
   return posts.sort();
 }
 
-/** Sync blog post metadata to Neon PostgreSQL database mirror if DATABASE_URL is set (skipped during test runs). */
-export async function syncPostToDb(entry: Entry): Promise<void> {
-  if (process.env.NODE_ENV === "test" || !process.env.DATABASE_URL) return;
-  try {
-    const { default: db } = await import("../../lib/db");
-    const { blogPosts } = await import("../../lib/db/blog-schema");
-
-    await db
-      .insert(blogPosts)
-      .values({
-        slug: entry.meta.slug,
-        title: entry.meta.title,
-        description: entry.meta.description,
-        author: entry.meta.author,
-        status: entry.meta.status,
-        category: entry.meta.category as any,
-        tags: entry.meta.tags,
-        publishedAt: entry.meta.publishedAt
-          ? new Date(entry.meta.publishedAt)
-          : null,
-        updatedAt: entry.meta.updatedAt ? new Date(entry.meta.updatedAt) : null,
-        coverSrc: entry.meta.cover.src,
-        coverAlt: entry.meta.cover.alt,
-        contentKey: entry.key,
-        revision: entry.revision,
-      })
-      .onConflictDoUpdate({
-        target: blogPosts.slug,
-        set: {
-          title: entry.meta.title,
-          description: entry.meta.description,
-          author: entry.meta.author,
-          status: entry.meta.status,
-          category: entry.meta.category as any,
-          tags: entry.meta.tags,
-          publishedAt: entry.meta.publishedAt
-            ? new Date(entry.meta.publishedAt)
-            : null,
-          updatedAt: entry.meta.updatedAt
-            ? new Date(entry.meta.updatedAt)
-            : null,
-          coverSrc: entry.meta.cover.src,
-          coverAlt: entry.meta.cover.alt,
-          contentKey: entry.key,
-          revision: entry.revision,
-        },
-      });
-  } catch (e) {
-    console.warn(
-      "DB mirror sync warning (content published to R2 successfully):",
-      e instanceof Error ? e.message : String(e),
-    );
-  }
-}
-
-/** Update blog post status in DB mirror (skipped during test runs). */
-export async function setDbPostStatus(
-  slug: string,
-  status: "draft" | "published",
-): Promise<void> {
-  if (process.env.NODE_ENV === "test" || !process.env.DATABASE_URL) return;
-  try {
-    const { default: db } = await import("../../lib/db");
-    const { blogPosts } = await import("../../lib/db/blog-schema");
-    const { eq } = await import("drizzle-orm");
-
-    await db
-      .update(blogPosts)
-      .set({ status })
-      .where(eq(blogPosts.slug, slug));
-  } catch (e) {
-    console.warn("DB mirror status update warning:", e instanceof Error ? e.message : String(e));
-  }
-}
-
-/** Delete blog post row from DB mirror (skipped during test runs). */
-export async function deleteDbPost(slug: string): Promise<void> {
-  if (process.env.NODE_ENV === "test" || !process.env.DATABASE_URL) return;
-  try {
-    const { default: db } = await import("../../lib/db");
-    const { blogPosts } = await import("../../lib/db/blog-schema");
-    const { eq } = await import("drizzle-orm");
-
-    await db.delete(blogPosts).where(eq(blogPosts.slug, slug));
-  } catch (e) {
-    console.warn("DB mirror delete warning:", e instanceof Error ? e.message : String(e));
-  }
-}
-
-/**
- * Purge high-TTL Redis cache keys so new/updated content appears immediately.
- * Silently skips if Upstash credentials are not configured.
- */
-async function purgeRedisCache(): Promise<string[]> {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token || process.env.NODE_ENV === "test") return [];
-
-  try {
-    const redis = new Redis({ url, token });
-    const keys = [
-      "cache:blog:manifest",
-      "cache:sitemap:blogs",
-    ];
-    await redis.del(...keys);
-    return keys;
-  } catch (e) {
-    console.warn(
-      "Redis cache purge warning (content published successfully):",
-      e instanceof Error ? e.message : String(e),
-    );
-    return [];
-  }
-}
-
 /** Service managing clean blog publishing, asset storage, and manifest updates. */
 export class BlogService {
   constructor(readonly storage: Storage) {}
@@ -321,6 +206,7 @@ export class BlogService {
     try {
       const posts = (await this.manifest()).posts;
       const result = await derive(this.storage, posts, [], dryRun);
+      if (!dryRun) await syncMirror(posts);
       if (!pruneArticles) return result;
       const legacy = (await this.storage.list("blog/posts/"))
         .filter(({ key }) => /^blog\/posts\/[a-z0-9-]+\/article\.json$/.test(key));
@@ -607,9 +493,6 @@ export class BlogService {
           // 4. Update manifest map
           manifestPostsMap.set(prep.slug, entry);
 
-          // 5. Update DB mirror
-          await syncPostToDb(entry);
-
           results.push({
             file: prep.file,
             slug: prep.slug,
@@ -644,7 +527,7 @@ export class BlogService {
 
       const publishedCount = results.filter((r) => r.status === "ok").length;
 
-      const purgedKeys = await purgeRedisCache();
+      const purgedKeys = await syncMirror(newManifest.posts, manifest.posts);
 
       return {
         total: items.length,
@@ -886,9 +769,6 @@ export class BlogService {
 
           manifestPostsMap.set(slug, updatedEntry);
 
-          // 7. Update database mirror
-          await syncPostToDb(updatedEntry);
-
           results.push({
             slug,
             title: updatedMeta.title,
@@ -922,7 +802,7 @@ export class BlogService {
 
       const updatedCount = results.filter((r) => r.status === "ok").length;
 
-      const purgedKeys = await purgeRedisCache();
+      const purgedKeys = await syncMirror(newManifest.posts, manifest.posts);
 
       return {
         total: items.length,
@@ -983,9 +863,7 @@ export class BlogService {
 
       await this.saveManifest(manifest, newManifest);
 
-      await setDbPostStatus(slug, "draft");
-
-      const purgedKeys = await purgeRedisCache();
+      const purgedKeys = await syncMirror(newManifest.posts, manifest.posts);
 
       return {
         success: true,
@@ -1023,9 +901,7 @@ export class BlogService {
         deletedKeys.push(obj.key);
       }
 
-      await deleteDbPost(slug);
-
-      const purgedKeys = await purgeRedisCache();
+      const purgedKeys = await syncMirror(newManifest.posts, manifest.posts, slug);
 
       return {
         success: true,
@@ -1064,12 +940,11 @@ export class BlogService {
   async initialize(): Promise<{ success: true; initialized: true }> {
     const lockOwner = await this.acquireLock();
     try {
+      if (await this.storage.get(MANIFEST_KEY) || await this.storage.get(HEAD_KEY)) {
+        throw new Error("Blog already initialized");
+      }
       const empty: Manifest = { version: 1, posts: [] };
-      await this.storage.put(
-        MANIFEST_KEY,
-        bytes(JSON.stringify(empty, null, 2)),
-        "application/json",
-      );
+      await this.saveManifest(empty, empty);
       return { success: true, initialized: true };
     } finally {
       await this.releaseLock(lockOwner);

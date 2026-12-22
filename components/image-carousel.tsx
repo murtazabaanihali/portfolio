@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -35,13 +34,10 @@ export function ImageCarousel({ images, title }: ImageCarouselProps) {
     return (
         <div className="space-y-4">
             <Card className="relative aspect-[2] overflow-hidden p-0">
-                <Image
+                <img
                     src={getImageFullURL(images[currentIndex])}
                     alt={`${title} - Image ${currentIndex + 1}`}
-                    width={0}
-                    height={0}
-                    sizes="(max-width: 1024px) 100vw, 896px"
-                    quality={75}
+                    fetchPriority="high"
                     className="object-contain size-full"
                 />
 
@@ -84,11 +80,10 @@ export function ImageCarousel({ images, title }: ImageCarouselProps) {
                                     : "border-border opacity-70 hover:opacity-100"
                             )}
                         >
-                            <Image
+                            <img
                                 src={getImageFullURL(image)}
                                 alt={`${title} - Thumbnail ${index + 1}`}
-                                fill
-                                sizes="(max-width: 768px) 25vw, 96px"
+                                loading="lazy"
                                 className="object-cover size-full"
                             />
                         </button>

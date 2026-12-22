@@ -36,8 +36,7 @@ export function SkillsGrid() {
                                                 <skill.icon
                                                     className={cn(
                                                         "size-6",
-                                                        // @ts-ignore
-                                                        skill?.className
+                                                        "className" in skill && skill.className
                                                     )}
                                                 />
                                             </div>

@@ -26,7 +26,8 @@ The publishing tool automatically:
 5. Uploads cover and any inline `./images/` to Cloudflare R2 under `blog/posts/<slug>/`.
 6. Rewrites relative inline image URLs to CDN URLs in the published post.
 7. Atomically updates `blog/manifest.json` in R2.
-8. Synchronizes the PostgreSQL database mirror (`blog_posts` table) if `DATABASE_URL` is configured.
+8. Generates article HTML, metadata and discovery files. Synchronizes Dhem's `portfolio.blog_posts` when `DATABASE_URL` is configured and invalidates only `portfolio:v1:posts:latest` via `REDIS_URL`. Both URLs are local CLI secrets.
+9. After a partial failure, follow the repair workflow in README.md. `derive --yes` now also reconciles the DB from the published manifest; confirm the target and get authorization before running.
 
 ### CLI Reference
 

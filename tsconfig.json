@@ -6,7 +6,7 @@
       "esnext"
     ],
     "allowJs": true,
-    "target": "ES6",
+    "target": "ES2022",
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
@@ -17,26 +17,31 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "paths": {
       "@/*": [
         "./*"
       ]
-    }
+    },
+    "types": [
+      "bun",
+      "node",
+      "vite/client"
+    ]
   },
   "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    "app",
+    "components",
+    "lib",
+    "swr",
+    "types",
+    "*.ts",
+    "*.tsx",
+    "tools/prerender.tsx"
   ],
   "exclude": [
     "node_modules",
-    "tools"
+    "tools/blog",
+    "drizzle",
+    "worker.ts"
   ]
 }

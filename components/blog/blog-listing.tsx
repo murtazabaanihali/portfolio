@@ -100,8 +100,7 @@ export function BlogListing({
     setPage(1);
   };
 
-  if (error) throw error;
-  const posts = data?.posts ?? [];
+  const posts = data?.data ?? [];
 
   const hasActiveFilters = Boolean(category || tag || debouncedSearch);
 
@@ -214,10 +213,12 @@ export function BlogListing({
           <div
             aria-busy={isPending}
             className={`transition-opacity duration-200 ${
-              isPending && data?.posts.length ? "opacity-75" : "opacity-100"
+              isPending && data?.data.length ? "opacity-75" : "opacity-100"
             }`}
           >
-            {!data || (!posts.length && isPending) ? (
+            {error ? (
+              <p role="alert">Could not load articles. <a className="underline" href="/blog">Reset filters</a></p>
+            ) : !data || (!posts.length && isPending) ? (
               <PostListSkeleton featured={!hasActiveFilters && page === 1} />
             ) : !posts.length ? (
               <section className="py-20 text-center">
@@ -303,7 +304,7 @@ export function BlogListing({
 function PostList({
   posts,
 }: {
-  posts: BlogPostsResult["posts"];
+  posts: BlogPostsResult["data"];
 }) {
   if (posts.length === 0) return null;
 

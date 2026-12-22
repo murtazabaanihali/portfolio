@@ -1,32 +1,65 @@
-"use client";
-
-import { use } from "react";
-import { notFound } from "next/navigation";
-import { useArticle } from "@/swr/blog";
-import Image from "next/image";
+import type { Post, articleInfo } from "@/lib/blog/contract";
+import { jsonLd } from "@/lib/blog/public";
+import { categories, coverUrl, defaultAuthor, siteUrl } from "@/lib/blog/config";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import { ArrowLeft } from "lucide-react";
 
-import { ArticleSkeleton } from "@/components/blog/article-skeleton";
 import { ArticleSocialLinks } from "@/components/blog/article-social-links";
 import { CopyLink } from "@/components/blog/copy-link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
-import { coverUrl, siteUrl } from "@/lib/blog/config";
 import { categoryName, formatDate } from "@/lib/blog/format";
 
-export default function Article({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = use(params);
-  const { data: article, error } = useArticle(slug);
-  if (error) throw error;
-  if (article === null) notFound();
-  if (!article) return <ArticleSkeleton />;
-  const { post: p, body, toc, minutes, related } = article;
+type ArticleProps = ReturnType<typeof articleInfo> & {
+  post: Post;
+  body: string;
+  related: { slug: string; imageKey: string }[];
+};
+
+export default function Article({ post: p, body, toc, minutes, related }: ArticleProps) {
   const url = siteUrl("/blog/" + p.slug);
+  const author = {
+    "@type": "Person",
+    name: p.author,
+    ...(p.author === defaultAuthor() ? { url: siteUrl("/#about") } : {}),
+  };
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": url + "#article",
+        headline: p.title,
+        description: p.description,
+        mainEntityOfPage: url,
+        url,
+        image: coverUrl(p.cover.src),
+        author,
+        datePublished: p.publishedAt,
+        dateModified: p.updatedAt,
+        inLanguage: "en",
+        articleSection: categories.find((c) => c.slug === p.category)?.name,
+        keywords: p.tags.join(", "),
+        isAccessibleForFree: true,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl() },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Blog",
+            item: siteUrl("/blog"),
+          },
+          { "@type": "ListItem", position: 3, name: p.title, item: url },
+        ],
+      },
+    ],
+  };
   const initials = p.author
     .split(/\s+/)
     .map((w) => w[0])
@@ -35,6 +68,7 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
     .toUpperCase();
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />
       <div className="mx-auto max-w-3xl px-5 pb-24 pt-28 sm:px-8">
         <article data-article className="min-w-0">
           <header>
@@ -83,18 +117,18 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
                   <ArticleSocialLinks author={p.author} />
                 </div>
                 <div className="col-start-3 row-span-2 row-start-1 self-start sm:col-start-4 sm:row-span-1 sm:self-center">
-                  <CopyLink url={url} />
+                  <div data-share><CopyLink url={url} /></div>
                 </div>
               </div>
             </div>
-            <Image
+            <img
               src={coverUrl(p.cover.src)}
               alt={p.cover.alt}
               width={1200}
               height={675}
-              priority
+              fetchPriority="high"
               className="mt-8 aspect-video w-full rounded-xl object-cover"
-              unoptimized
+
             />
           </header>
 
@@ -143,13 +177,14 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
                 img: ({ src, alt }) => {
                   if (typeof src !== "string") return null;
                   return (
-                    <Image
+                    <img
                       src={src}
                       alt={alt || ""}
+                      loading="lazy"
                       width={1200}
                       height={675}
                       className="rounded-lg object-cover"
-                      unoptimized
+
                     />
                   );
                 },
@@ -204,13 +239,14 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
               {related.map(({ slug, imageKey }) => (
                 <article key={slug} className="group">
                   <a href={`/blog/${slug}`} className="block">
-                    <Image
+                    <img
                       src={coverUrl(imageKey)}
                       alt=""
+                      loading="lazy"
                       width={400}
                       height={260}
                       className="aspect-[3/2] w-full rounded-lg object-cover"
-                      unoptimized
+
                     />
                     <h3 className="mt-3 font-serif font-semibold leading-snug tracking-tight capitalize transition-colors group-hover:text-primary">
                       {slug.replaceAll("-", " ")}

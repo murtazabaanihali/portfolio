@@ -178,6 +178,15 @@ describe("BlogService publishing and management", () => {
     },
   };
 
+  test("initialization creates discovery feeds and refuses to replace a manifest", async () => {
+    const storage = new MemoryStorage();
+    const service = new BlogService(storage);
+    await service.initialize();
+    expect(await storage.get("blog/sitemap.xml")).not.toBeNull();
+    expect(await storage.get("blog/index.json")).not.toBeNull();
+    await expect(service.initialize()).rejects.toThrow("already initialized");
+  });
+
   test("publishes a post with local cover and updates manifest", async () => {
     const temp = await mkdtemp(join(tmpdir(), "blog-test-publish-"));
     try {
@@ -198,6 +207,12 @@ describe("BlogService publishing and management", () => {
       expect(result.slug).toBe("building-reliable-architecture");
       expect(result.contentKey).toBe("blog/posts/building-reliable-architecture/post.md");
       expect(result.cover).toBe("blog/posts/building-reliable-architecture/cover.png");
+
+      const html = text((await storage.get("blog/posts/building-reliable-architecture/article.html"))!);
+      expect(html).toContain("application/ld+json");
+      expect(html).toContain('id="introduction"');
+      expect(html).toContain("complete and substantive article body");
+      expect(text((await storage.get("blog/sitemap.xml"))!)).toContain("/blog/building-reliable-architecture");
 
       // Verify stored markdown in R2
       const storedPost = await storage.get(result.contentKey);
@@ -246,6 +261,9 @@ describe("BlogService publishing and management", () => {
       const res2 = await service.publish(postFile);
       const updatedManifest = await service.manifest();
 
+      const html = text((await storage.get("blog/posts/building-reliable-architecture/article.html"))!);
+      expect(html).toContain("Updated substantive article content");
+      expect(html).not.toContain("Initial substantive article");
       expect(updatedManifest.posts.length).toBe(1);
       expect(updatedManifest.posts[0].meta.publishedAt).toBe(initialPublishedAt);
       expect(
@@ -277,6 +295,11 @@ describe("BlogService publishing and management", () => {
       expect((await service.manifest()).posts.length).toBe(1);
 
       const res = await service.unpublish("building-reliable-architecture");
+      const prefix = "blog/posts/building-reliable-architecture/";
+      expect(await storage.get(prefix + "article.html")).toBeNull();
+      expect(await storage.get(prefix + "meta.json")).toBeNull();
+      expect(await storage.get(prefix + "post.md")).not.toBeNull();
+      expect(text((await storage.get("blog/sitemap.xml"))!)).not.toContain("building-reliable-architecture");
       expect(res.success).toBe(true);
       expect((await service.manifest()).posts.length).toBe(0);
     } finally {

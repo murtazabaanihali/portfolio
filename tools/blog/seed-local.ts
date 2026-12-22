@@ -91,6 +91,7 @@ try {
         "put",
         "portfolio/" + key,
         "--local",
+        ...(process.env.LOCAL_STATE ? ["--persist-to", process.env.LOCAL_STATE] : []),
         "--file",
         path,
       ],

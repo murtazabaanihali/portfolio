@@ -2,17 +2,15 @@
 
 import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { NAVIGATION_ITEMS } from "@/components/constant";
+import { NAVIGATION_ITEMS } from "@/lib/constants";
 
-export function Navigation() {
+export function Navigation({ pathname }: { pathname: string }) {
     const [currentHash, setCurrentHash] = useState("");
     const [isOpen, setIsOpen] = useState(false);
-    const pathname = usePathname();
 
     const onClick = () => {
         setTimeout(() => {
@@ -33,6 +31,7 @@ export function Navigation() {
 
     useEffect(() => {
         const handleHash = () => setCurrentHash(window.location.hash);
+        handleHash();
         window.addEventListener("hashchange", handleHash);
         return () => window.removeEventListener("hashchange", handleHash);
     }, []);

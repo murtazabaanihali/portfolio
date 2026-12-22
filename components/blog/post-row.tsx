@@ -9,7 +9,6 @@ export function PostRow({ post }: { post: Post }) {
       <a href={`/blog/${post.slug}`} className="block">
         <article className="flex items-start gap-3.5 sm:gap-6">
           {/* Public CDN images bypass Next image cache so no extra freshness TTL. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={coverUrl(post.cover.src)}
             alt=""

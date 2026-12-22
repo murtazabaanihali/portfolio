@@ -4,7 +4,6 @@ import {
     VueJs,
     TypeScript,
     JavaScript,
-    TailwindCSS,
     NodeJs,
     Python,
     ExpressJsDark,
@@ -14,9 +13,7 @@ import {
     MongoDB,
     Redis,
     Supabase,
-    Firebase,
     AWS,
-    GoogleCloud,
     Docker,
     VercelDark,
     Tensorflow,
@@ -39,7 +36,7 @@ import {
 import { ChevronUp, Database, Workflow } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { ProjectTag } from "@/lib/db/schema";
+import type { ProjectTag } from "@/lib/api";
 
 const ReplicateIcon = ({ ...props }: any) => {
     return (
@@ -232,14 +229,6 @@ export const SKILL_CATEGORIES = [
             },
         ],
     },
-];
-
-export const NAVIGATION_ITEMS = [
-    { name: "Home", href: "/" },
-    { name: "Projects", href: "/projects" },
-    { name: "Blog", href: "/blog" },
-    { name: "About", href: "/#about" },
-    { name: "Contact", href: "/#contact" },
 ];
 
 export const SOCIAL_LINKS = [

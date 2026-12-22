@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { defaultApi } from "@/lib/api";
 import { Mail, MapPin } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -26,24 +27,21 @@ export default function ContactSection() {
         e.preventDefault();
         setIsSubmitting(true);
 
-        const form = new FormData(e.target as any);
-
-        // Safe Umami tracking: if analytics script is blocked or missing, do not disrupt form submission
+        const form = e.currentTarget;
         try {
-            trackUmamiEvent("contact-form-submitted", {
-                ...Object.fromEntries(form.entries()),
+            const response = await fetch((import.meta.env.VITE_API_URL || defaultApi) + "/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(Object.fromEntries(new FormData(form))),
             });
-        } catch (error) {
-            console.warn("Umami tracking error:", error);
-        }
-
-        try {
-            const response = await fetch("/api/contact", { method: "POST", body: form });
-            const sent = await response.json();
-            if (sent?.error) toast.error(sent.error);
-            if (sent?.success) toast.success(sent.success);
-
-            if (sent?.success) (e.target as HTMLFormElement).reset();
+            const sent = await response.json() as { data?: { sent: boolean }; error?: string };
+            if (!response.ok || !sent.data?.sent) {
+                toast.error(sent.error || "Failed to send message. Please try again.");
+                return;
+            }
+            trackUmamiEvent("contact-form-submitted");
+            toast.success("Thank you for your message. I'll get back to you soon!");
+            form.reset();
         } catch (error) {
             console.error("Error sending contact email:", error);
             toast.error("Failed to send message. Please try again.");
@@ -75,7 +73,7 @@ export default function ContactSection() {
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <form
+                            <form method="post"
                                 onSubmit={handleSubmit}
                                 className="space-y-4"
                             >
@@ -85,6 +83,7 @@ export default function ContactSection() {
                                         <Input
                                             id="name"
                                             name="name"
+                                            maxLength={100}
                                             required
                                             disabled={isSubmitting}
                                             placeholder="Your name"
@@ -107,6 +106,7 @@ export default function ContactSection() {
                                     <Input
                                         id="subject"
                                         name="subject"
+                                        maxLength={160}
                                         required
                                         disabled={isSubmitting}
                                         placeholder="Subject of message"

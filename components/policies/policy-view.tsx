@@ -16,7 +16,7 @@ export function PolicyView({ type, content }: PolicyViewProps) {
 
   return (
     <div className="min-h-screen pt-32 md:pt-40 pb-20">
-      <PolicyToolbar />
+      <div id="policy-toolbar"><PolicyToolbar /></div>
 
       <div className="container mx-auto px-4 max-w-4xl">
         {/* Top bar: Back to Home + Policy Tab Switcher */}
