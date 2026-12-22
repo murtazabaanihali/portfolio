@@ -72,7 +72,7 @@ describe("worker/markdown", () => {
 
     test("blocks raw HTML and unsafe link protocols", () => {
         const html = renderMarkdown(
-            '<img src=x onerror=alert(1)>\n\n[bad](javascript:alert(1)) [ok](https://example.com) [local](/blog)\n',
+            "<img src=x onerror=alert(1)>\n\n[bad](javascript:alert(1)) [ok](https://example.com) [local](/blog)\n",
         );
         expect(html).not.toContain("<img");
         expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
@@ -94,7 +94,7 @@ describe("worker/markdown", () => {
 });
 
 describe("worker/article", () => {
-    test("emits valid JSON-LD, reading progress bar, sticky TOC, share hook, and related grid", () => {
+    test("emits valid JSON-LD, reading progress bar, share hook, related grid, and navbar-matched width without TOC", () => {
         const html = renderArticle({
             post: samplePost,
             body: "## One\n\nBody paragraph.\n\n## Two\n\nMore text.\n\n## Three\n\nFinal text.\n",
@@ -125,9 +125,12 @@ describe("worker/article", () => {
         expect(ld["@graph"][1]["@type"]).toBe("BreadcrumbList");
 
         expect(html).toContain('class="reading-progress"');
-        expect(html).toContain('aria-label="On this page"');
+        expect(html).toContain("max-w-4xl px-4");
+        expect(html).not.toContain('aria-label="On this page"');
+        expect(html).not.toContain("In this article");
+        expect(html).not.toContain("data-toc-link=");
+        expect(html).toContain('id="one"');
         expect(html).toContain("data-share");
-        expect(html).toContain("data-toc-link=\"one\"");
         expect(html).toContain("More in Engineering");
         expect(html).toContain('href="/blog/edge-rendering-markdown/raw.md"');
     });

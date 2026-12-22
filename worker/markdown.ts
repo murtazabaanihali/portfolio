@@ -47,7 +47,13 @@ function slugify(value: string): string {
 function isExternalLink(href: string, origin: string): boolean {
     if (!/^https?:\/\//i.test(href)) return false;
     // Fast path avoids constructing URL for same-origin links.
-    if (href.startsWith(origin) && (href.length === origin.length || href[origin.length] === "/" || href[origin.length] === "?" || href[origin.length] === "#")) {
+    if (
+        href.startsWith(origin) &&
+        (href.length === origin.length ||
+            href[origin.length] === "/" ||
+            href[origin.length] === "?" ||
+            href[origin.length] === "#")
+    ) {
         return false;
     }
     return true;

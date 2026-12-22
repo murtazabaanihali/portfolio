@@ -10,21 +10,21 @@ function ProfileCard({ compact = false }: { compact?: boolean }) {
         <Card
             className={
                 compact
-                    ? "aspect-square max-w-sm mx-auto flex items-center justify-center"
+                    ? "max-w-xs mx-auto flex items-center justify-center"
                     : "aspect-square flex items-center justify-center"
             }
         >
             <CardContent
                 className={
                     compact
-                        ? "flex flex-col items-center justify-center gap-3 p-6 text-center"
+                        ? "flex flex-col items-center justify-center gap-3 p-5 text-center"
                         : "flex flex-col items-center justify-center gap-4 p-8 text-center"
                 }
             >
                 <Avatar
                     className={
                         compact
-                            ? "size-40 sm:size-48"
+                            ? "size-36 sm:size-40"
                             : "size-48 sm:size-56 md:size-64"
                     }
                 >
@@ -58,10 +58,10 @@ function ProfileCard({ compact = false }: { compact?: boolean }) {
 
 export function AboutSection() {
     return (
-        <section id="about" className="py-20">
+        <section id="about" className="py-12 sm:py-16 md:py-20">
             <div className="container mx-auto px-4">
-                <div className="text-center mb-16">
-                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
+                <div className="text-center mb-8 sm:mb-12 md:mb-16">
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-2.5 sm:mb-4">
                         About Me
                     </h2>
                     <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -70,20 +70,20 @@ export function AboutSection() {
                     </p>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-12 items-center max-w-6xl mx-auto mb-32">
+                <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center max-w-6xl mx-auto mb-14 sm:mb-24 md:mb-32">
                     <div className="order-2 md:order-1 hidden md:block">
                         <ProfileCard />
                     </div>
 
-                    <div className="order-1 md:order-2 space-y-8">
+                    <div className="order-1 md:order-2 space-y-5 sm:space-y-8">
                         <div>
-                            <h3 className="text-2xl sm:text-3xl font-bold mb-6">
+                            <h3 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-center md:text-left">
                                 Hello, I&apos;m Murtaza! 👋
                             </h3>
-                            <div className="md:hidden mb-6">
+                            <div className="md:hidden mb-5">
                                 <ProfileCard compact />
                             </div>
-                            <div className="space-y-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
+                            <div className="space-y-3 sm:space-y-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
                                 <p className="text-foreground">
                                     I&apos;m Murtaza, a full‑stack developer who
                                     turns ideas into shipped products. I build
@@ -140,7 +140,7 @@ export function AboutSection() {
                             </div>
                         </div>
 
-                        <div className="flex flex-wrap gap-2 pt-2">
+                        <div className="flex flex-wrap gap-2 pt-1 sm:pt-2">
                             {ABOUT_SECTION_BADGES.map((badge, index) => (
                                 <Badge key={index} variant="secondary">
                                     {badge}
@@ -151,8 +151,8 @@ export function AboutSection() {
                 </div>
 
                 <div>
-                    <div className="text-center mb-16">
-                        <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-3">
+                    <div className="text-center mb-8 sm:mb-12 md:mb-16">
+                        <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-2 sm:mb-3">
                             Technologies I Work With
                         </h3>
                         <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">

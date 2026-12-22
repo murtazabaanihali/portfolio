@@ -49,11 +49,13 @@ export function BlogListing({
 
     const scrollAfterFetch = useRef(false);
     const containerRef = useRef<HTMLDivElement>(null);
+    const urlSyncMode = useRef<"replace" | "push" | "skip">("replace");
 
     // Debounce search input
     useEffect(() => {
         const timer = setTimeout(() => {
             if (searchInput.trim() !== debouncedSearch) {
+                urlSyncMode.current = "replace";
                 setPage(1);
                 setDebouncedSearch(searchInput.trim());
             }
@@ -69,6 +71,7 @@ export function BlogListing({
             newCategory?: string,
             newTag?: string,
             newSearch?: string,
+            mode: "replace" | "push" = "replace",
         ) => {
             const params = new URLSearchParams();
             if (newSearch) params.set("q", newSearch);
@@ -78,13 +81,58 @@ export function BlogListing({
 
             const qs = params.toString();
             const newHref = qs ? `/blog?${qs}` : "/blog";
-            window.history.replaceState(null, "", newHref);
+            const currentHref = location.pathname + location.search;
+            if (mode === "push" && newHref !== currentHref) {
+                window.history.pushState({ scrollY: 0 }, "", newHref);
+            } else if (newHref !== currentHref) {
+                window.history.replaceState(
+                    { ...(window.history.state ?? {}) },
+                    "",
+                    newHref,
+                );
+            }
         },
         [],
     );
 
+    // Sync local state when browser Back/Forward or SPA link targets /blog?...
     useEffect(() => {
-        updateUrl(page, category, tag, debouncedSearch);
+        const syncFromLocation = () => {
+            if (location.pathname !== "/blog") return;
+            const query = new URLSearchParams(location.search);
+            const nextSearch = query.get("q")?.trim() ?? "";
+            const nextCategory = query.get("category") || undefined;
+            const nextTag = query.get("tag") || undefined;
+            const rawPage = Number(query.get("page") || "1");
+            const nextPage =
+                Number.isFinite(rawPage) && rawPage > 0
+                    ? Math.floor(rawPage)
+                    : 1;
+
+            urlSyncMode.current = "skip";
+            setSearchInput(nextSearch);
+            setDebouncedSearch(nextSearch);
+            setCategory(nextCategory);
+            setTag(nextTag);
+            setPage(nextPage);
+        };
+
+        window.addEventListener("popstate", syncFromLocation);
+        window.addEventListener("spa:blog-query", syncFromLocation);
+        return () => {
+            window.removeEventListener("popstate", syncFromLocation);
+            window.removeEventListener("spa:blog-query", syncFromLocation);
+        };
+    }, []);
+
+    useEffect(() => {
+        const mode = urlSyncMode.current;
+        if (mode !== "skip") {
+            updateUrl(page, category, tag, debouncedSearch, mode);
+            urlSyncMode.current = "replace";
+        } else {
+            urlSyncMode.current = "replace";
+        }
         if (!isPending && scrollAfterFetch.current) {
             containerRef.current?.scrollIntoView({
                 behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -98,15 +146,18 @@ export function BlogListing({
 
     const handlePageChange = (newPage: number) => {
         scrollAfterFetch.current = true;
+        urlSyncMode.current = "push";
         setPage(newPage);
     };
 
     const handleCategoryClick = (catSlug?: string) => {
+        urlSyncMode.current = "push";
         setPage(1);
         setCategory(catSlug === category ? undefined : catSlug);
     };
 
     const handleClearAll = () => {
+        urlSyncMode.current = "push";
         setSearchInput("");
         setDebouncedSearch("");
         setCategory(undefined);

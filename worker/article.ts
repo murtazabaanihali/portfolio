@@ -59,9 +59,6 @@ const ARROW_LEFT =
 const LINK_ICON =
     '<svg viewBox="0 0 24 24" aria-hidden="true" class="size-3.5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>';
 
-const CHEVRON_DOWN =
-    '<svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-
 const CLOCK_ICON =
     '<svg viewBox="0 0 24 24" aria-hidden="true" class="size-3.5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 
@@ -77,15 +74,6 @@ function renderSocialLinks(author: string): string {
             `<li><a href="${xml(item.link)}" target="_blank" rel="noopener noreferrer" aria-label="${xml(item.title)} (opens in a new tab)" data-umami-event="${xml(item.title)}" class="group/social relative inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-background/60 text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/25 hover:bg-accent hover:text-foreground hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none motion-reduce:transition-none">${item.svg}<span aria-hidden="true" class="pointer-events-none absolute -top-8 left-1/2 z-20 hidden -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] font-medium text-popover-foreground opacity-0 shadow-md transition-all duration-150 group-focus-visible/social:translate-y-0 group-focus-visible/social:opacity-100 group-hover/social:translate-y-0 group-hover/social:opacity-100 sm:block">${xml(item.title)}</span></a></li>`,
     ).join("");
     return `<ul aria-label="${xml(author)} on social media" class="flex items-center gap-1.5">${items}</ul>`;
-}
-
-function renderTocItems(toc: TocItem[]): string {
-    return toc
-        .map(
-            (h) =>
-                `<li${h.depth === 3 ? ' class="pl-3.5"' : ""}><a href="#${xml(h.id)}" data-toc-link="${xml(h.id)}" class="toc-link block border-l-2 border-transparent py-1 pl-3 text-[13px] leading-snug text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">${xml(h.title)}</a></li>`,
-        )
-        .join("");
 }
 
 function formatSlugTitle(slug: string): string {
@@ -106,7 +94,6 @@ export function renderArticle({
     const cover = resolveMedia(p.cover.src, media);
     const section = categories.find((c) => c.slug === p.category)?.name;
     const catLabel = categoryName(p.category);
-    const showToc = toc.length >= 3;
     const updatedDifferent =
         Boolean(p.updatedAt) &&
         p.updatedAt !== p.publishedAt &&
@@ -173,31 +160,6 @@ export function renderArticle({
 
     const proseHtml = renderMarkdown(body, toc, origin);
 
-    const mobileToc = showToc
-        ? `<details class="group mt-8 rounded-xl border border-border/80 bg-card/60 shadow-sm xl:hidden">
-            <summary class="flex cursor-pointer select-none list-none items-center justify-between px-4 py-3 text-sm font-medium">
-                <span>In this article <span class="ml-1.5 font-normal text-muted-foreground">${toc.length}</span></span>
-                ${CHEVRON_DOWN}
-            </summary>
-            <ol class="space-y-1 border-t border-border/60 px-2 py-3 text-sm">${toc
-                .map(
-                    (h) =>
-                        `<li${h.depth === 3 ? ' class="ml-4"' : ""}><a href="#${xml(h.id)}" class="block rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground">${xml(h.title)}</a></li>`,
-                )
-                .join("")}</ol>
-        </details>`
-        : "";
-
-    const desktopToc = showToc
-        ? `<aside aria-label="On this page" class="hidden xl:block">
-            <nav class="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1">
-                <p class="mb-3 pl-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">On this page</p>
-                <ol class="space-y-0.5 border-l border-border/60">${renderTocItems(toc)}</ol>
-                <a href="#article-top" class="mt-5 inline-flex items-center gap-1.5 pl-3 text-xs text-muted-foreground transition-colors hover:text-foreground">↑ Back to top</a>
-            </nav>
-        </aside>`
-        : "";
-
     const tagsHtml = p.tags.length
         ? `<div class="flex flex-wrap gap-2">${p.tags
               .map(
@@ -212,7 +174,7 @@ export function renderArticle({
         : "";
 
     const relatedHtml = related.length
-        ? `<section aria-label="Related articles" class="mx-auto ${showToc ? "max-w-3xl xl:max-w-6xl" : "max-w-3xl"} px-5 pb-24 sm:px-8">
+        ? `<section aria-label="Related articles" class="mx-auto w-full max-w-4xl px-4 pb-24">
             <div class="border-t border-border pt-12">
                 <div class="flex items-center justify-between gap-4">
                     <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">More in ${xml(catLabel)}</h2>
@@ -237,9 +199,7 @@ export function renderArticle({
         </section>`
         : "";
 
-    const containerClass = showToc
-        ? "mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8 xl:grid xl:max-w-6xl xl:grid-cols-[minmax(0,1fr)_230px] xl:items-start xl:gap-12"
-        : "mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8";
+    const containerClass = "mx-auto w-full max-w-4xl px-4 pb-20 pt-28";
 
     return `<script type="application/ld+json">${jsonLd(structuredData)}</script>
 <div class="reading-progress" aria-hidden="true"></div>
@@ -282,8 +242,6 @@ export function renderArticle({
             </figure>
         </header>
 
-        ${mobileToc}
-
         <div class="blog-prose mt-10">${proseHtml}</div>
 
         <footer class="mt-14 border-t border-border/80 pt-8">
@@ -298,7 +256,6 @@ export function renderArticle({
             </div>
         </footer>
     </article>
-    ${desktopToc}
 </div>
 ${relatedHtml}`;
 }

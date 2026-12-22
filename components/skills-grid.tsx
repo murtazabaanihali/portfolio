@@ -7,24 +7,24 @@ import { cn } from "@/lib/utils";
 export function SkillsGrid() {
     return (
         <div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {SKILL_CATEGORIES.map((category, categoryIndex) => (
                     <Card key={categoryIndex}>
-                        <CardHeader className="pb-4">
+                        <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-4">
                             <CardTitle className="text-lg font-semibold">
                                 {category.title}
                             </CardTitle>
                             <Separator />
                         </CardHeader>
-                        <CardContent>
-                            <div className="grid grid-cols-3 gap-2.5">
+                        <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+                            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                                 {category.skills.map((skill, skillIndex) => (
                                     <Button
                                         key={skillIndex}
                                         asChild
                                         variant="outline"
                                         size="sm"
-                                        className="h-auto flex-col gap-2 p-3 text-center whitespace-normal font-normal"
+                                        className="h-auto flex-col gap-1.5 sm:gap-2 p-2 sm:p-3 text-center whitespace-normal font-normal"
                                     >
                                         <a
                                             href={skill.url}
@@ -52,7 +52,7 @@ export function SkillsGrid() {
                     </Card>
                 ))}
             </div>
-            <p className="mt-16 text-center text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
+            <p className="mt-8 sm:mt-12 md:mt-16 text-center text-sm sm:text-lg text-muted-foreground max-w-2xl mx-auto">
                 These represent only the{" "}
                 <span className="font-semibold text-foreground">
                     tip of the iceberg

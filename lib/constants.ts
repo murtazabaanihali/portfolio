@@ -1,4 +1,4 @@
-export const BLOG_SEARCH_DEBOUNCE_MS = 300;
+export const BLOG_SEARCH_DEBOUNCE_MS = 500;
 
 export const NAVIGATION_ITEMS = [
     { name: "Home", href: "/" },

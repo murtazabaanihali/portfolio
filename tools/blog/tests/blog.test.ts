@@ -250,7 +250,11 @@ describe("BlogService publishing and management", () => {
             expect(metaJson.key).toBe(
                 "blog/posts/building-reliable-architecture/post.md",
             );
-            expect(metaJson.toc.some((h: { id: string }) => h.id === "introduction")).toBe(true);
+            expect(
+                metaJson.toc.some(
+                    (h: { id: string }) => h.id === "introduction",
+                ),
+            ).toBe(true);
             expect(
                 await storage.get(
                     "blog/posts/building-reliable-architecture/article.html",

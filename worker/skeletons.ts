@@ -40,9 +40,7 @@ export function blogSkeleton(
         .map((w, i) => {
             const active = i === 0 && !filtered;
             const rowCls = active ? "bg-secondary" : "";
-            const barCls = active
-                ? "bg-muted-foreground/40"
-                : "bg-muted/70";
+            const barCls = active ? "bg-muted-foreground/40" : "bg-muted/70";
             return `<div class="flex h-7 shrink-0 items-center rounded-full px-3 md:h-9 md:w-full md:shrink md:rounded-md ${rowCls}">
                 <div class="h-3 rounded motion-safe:animate-pulse ${barCls} ${w}"></div>
             </div>`;
@@ -153,15 +151,7 @@ export function blogSkeleton(
 
 export function projectsSkeleton(data: Project[], links: string) {
     const count = Math.min(Math.max(data.length, 3), 6);
-    const pills = [
-        "w-28",
-        "w-20",
-        "w-24",
-        "w-16",
-        "w-28",
-        "w-14",
-        "w-14",
-    ]
+    const pills = ["w-28", "w-20", "w-24", "w-16", "w-28", "w-14", "w-14"]
         .map((w) => skel(`h-9 ${w}`))
         .join("");
     const cards = Array.from(

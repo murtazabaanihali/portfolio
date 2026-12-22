@@ -34,13 +34,6 @@
     }
 }
 
-/* Sticky desktop TOC active indicator */
-.toc-link[data-active="true"] {
-    border-left-color: hsl(var(--foreground));
-    color: hsl(var(--foreground));
-    font-weight: 500;
-}
-
 .blog-prose {
     font-size: 1.075rem;
     line-height: 1.78;
@@ -156,7 +149,8 @@
     padding: 0.4rem 0.75rem 0.4rem 1rem;
 }
 .blog-prose .code-block-lang {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family:
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.04em;
@@ -201,12 +195,14 @@
     border-radius: 0.32em;
     padding: 0.12em 0.38em;
     font-size: 0.86em;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family:
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 .blog-prose pre code {
     white-space: pre;
     overflow-wrap: normal;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family:
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 .blog-prose img {
     max-width: 100%;

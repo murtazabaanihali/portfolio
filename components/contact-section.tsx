@@ -63,10 +63,10 @@ export default function ContactSection() {
     };
 
     return (
-        <section id="contact" className="py-20">
+        <section id="contact" className="py-12 sm:py-16 md:py-20">
             <div className="container mx-auto px-4 max-w-6xl">
-                <div className="text-center mb-16">
-                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
+                <div className="text-center mb-8 sm:mb-12 md:mb-16">
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-2.5 sm:mb-4">
                         Get In Touch
                     </h2>
                     <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -75,16 +75,16 @@ export default function ContactSection() {
                     </p>
                 </div>
 
-                <div className="grid lg:grid-cols-2 gap-8 items-start">
+                <div className="grid lg:grid-cols-2 gap-5 sm:gap-8 items-start">
                     <Card>
-                        <CardHeader>
+                        <CardHeader className="p-4 sm:p-6">
                             <CardTitle>Send me a message</CardTitle>
                             <CardDescription>
                                 Fill out the form below and I&apos;ll get back
                                 to you as soon as possible.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
                             <form
                                 method="post"
                                 onSubmit={handleSubmit}
@@ -149,12 +149,12 @@ export default function ContactSection() {
                         </CardContent>
                     </Card>
 
-                    <div className="space-y-6">
+                    <div className="space-y-4 sm:space-y-6">
                         <Card>
-                            <CardHeader>
+                            <CardHeader className="p-4 sm:p-6">
                                 <CardTitle>Contact Information</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-6">
+                            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0 space-y-4 sm:space-y-6">
                                 <div className="flex items-center gap-4">
                                     <div className="size-10 rounded-md bg-secondary text-secondary-foreground flex items-center justify-center shrink-0">
                                         <Mail className="size-5" />
@@ -208,12 +208,12 @@ export default function ContactSection() {
                         </Card>
 
                         <Card>
-                            <CardHeader>
+                            <CardHeader className="p-4 sm:p-6">
                                 <CardTitle>
                                     Let&apos;s Build Something Amazing
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
                                 <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
                                     Whether you need a web application, mobile
                                     app, or full-stack solution, I&apos;m here
