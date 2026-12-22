@@ -284,4 +284,3 @@ export function articleInfo(body: string) {
         ),
     };
 }
-export { jsonLd, xml } from "./public";

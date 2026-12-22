@@ -121,11 +121,6 @@
     margin-top: 1.2em;
 }
 
-/* Blog pages read as clean paper — no ambient gradients from the site body. */
-.blog-shell {
-    background-image: none !important;
-}
-
 @media (max-width: 640px) {
     .blog-prose {
         font-size: 1.05rem;

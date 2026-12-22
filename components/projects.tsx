@@ -77,22 +77,15 @@ export default function Projects({ catalog }: { catalog: Project[] }) {
                                     key={project.slug}
                                     href={`/projects/${project.slug}`}
                                     className="group block h-full"
-                                    onClick={() => {
-                                        try {
-                                            trackUmamiEvent(
-                                                `Project Clicked: ${project.slug}`,
-                                                {
-                                                    title: project.title,
-                                                    slug: project.slug,
-                                                },
-                                            );
-                                        } catch (error) {
-                                            console.warn(
-                                                "Umami tracking error:",
-                                                error,
-                                            );
-                                        }
-                                    }}
+                                    onClick={() =>
+                                        trackUmamiEvent(
+                                            `Project Clicked: ${project.slug}`,
+                                            {
+                                                title: project.title,
+                                                slug: project.slug,
+                                            },
+                                        )
+                                    }
                                 >
                                     <Card className="h-full overflow-hidden transition-colors hover:border-foreground/30 flex flex-col">
                                         <div className="aspect-video relative overflow-hidden bg-muted">

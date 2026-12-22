@@ -5,6 +5,57 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getImageFullURL } from "@/lib/utils";
 import { ABOUT_SECTION_BADGES } from "@/components/constant";
 
+function ProfileCard({ compact = false }: { compact?: boolean }) {
+    return (
+        <Card
+            className={
+                compact
+                    ? "aspect-square max-w-sm mx-auto flex items-center justify-center"
+                    : "aspect-square flex items-center justify-center"
+            }
+        >
+            <CardContent
+                className={
+                    compact
+                        ? "flex flex-col items-center justify-center gap-3 p-6 text-center"
+                        : "flex flex-col items-center justify-center gap-4 p-8 text-center"
+                }
+            >
+                <Avatar
+                    className={
+                        compact
+                            ? "size-40 sm:size-48"
+                            : "size-48 sm:size-56 md:size-64"
+                    }
+                >
+                    <AvatarImage
+                        src={getImageFullURL("profile-pic.jpeg")}
+                        alt="Murtaza Baanihali"
+                    />
+                    <AvatarFallback
+                        className={
+                            compact
+                                ? "text-3xl font-bold"
+                                : "text-4xl font-bold"
+                        }
+                    >
+                        MB
+                    </AvatarFallback>
+                </Avatar>
+                <p
+                    className={
+                        compact
+                            ? "text-muted-foreground font-medium text-sm"
+                            : "text-muted-foreground font-medium text-sm sm:text-base"
+                    }
+                >
+                    Professional Full-Stack Developer
+                </p>
+            </CardContent>
+        </Card>
+    );
+}
+
 export function AboutSection() {
     return (
         <section id="about" className="py-20">
@@ -21,24 +72,7 @@ export function AboutSection() {
 
                 <div className="grid md:grid-cols-2 gap-12 items-center max-w-6xl mx-auto mb-32">
                     <div className="order-2 md:order-1 hidden md:block">
-                        <Card className="aspect-square flex items-center justify-center">
-                            <CardContent className="flex flex-col items-center justify-center gap-4 p-8 text-center">
-                                <Avatar className="size-48 sm:size-56 md:size-64">
-                                    <AvatarImage
-                                        src={getImageFullURL(
-                                            "profile-pic.jpeg",
-                                        )}
-                                        alt="Murtaza Baanihali"
-                                    />
-                                    <AvatarFallback className="text-4xl font-bold">
-                                        MB
-                                    </AvatarFallback>
-                                </Avatar>
-                                <p className="text-muted-foreground font-medium text-sm sm:text-base">
-                                    Professional Full-Stack Developer
-                                </p>
-                            </CardContent>
-                        </Card>
+                        <ProfileCard />
                     </div>
 
                     <div className="order-1 md:order-2 space-y-8">
@@ -47,24 +81,7 @@ export function AboutSection() {
                                 Hello, I&apos;m Murtaza! 👋
                             </h3>
                             <div className="md:hidden mb-6">
-                                <Card className="aspect-square max-w-sm mx-auto flex items-center justify-center">
-                                    <CardContent className="flex flex-col items-center justify-center gap-3 p-6 text-center">
-                                        <Avatar className="size-40 sm:size-48">
-                                            <AvatarImage
-                                                src={getImageFullURL(
-                                                    "profile-pic.jpeg",
-                                                )}
-                                                alt="Murtaza Baanihali"
-                                            />
-                                            <AvatarFallback className="text-3xl font-bold">
-                                                MB
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <p className="text-muted-foreground font-medium text-sm">
-                                            Professional Full-Stack Developer
-                                        </p>
-                                    </CardContent>
-                                </Card>
+                                <ProfileCard compact />
                             </div>
                             <div className="space-y-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
                                 <p className="text-foreground">

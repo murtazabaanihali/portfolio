@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { Loader2, Search, X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { PostListSkeleton } from "./post-list-skeleton";
+import { BlogPagination } from "@/components/blog/blog-pagination";
+import {
+    BlogSidebar,
+    type CategoryFilter,
+} from "@/components/blog/blog-sidebar";
 import { FeaturedPost } from "@/components/blog/featured-post";
-import { PostRow } from "@/components/blog/post-row";
+import { PostList } from "@/components/blog/post-list";
+import { PostListSkeleton } from "@/components/blog/post-list-skeleton";
 import { categories } from "@/lib/blog/config";
 import { BLOG_SEARCH_DEBOUNCE_MS } from "@/lib/constants";
-import { useBlogPosts, type BlogPostsResult } from "@/swr/blog";
+import { useBlogPosts } from "@/swr/blog";
 
 interface BlogListingProps {
     initialCategory?: string;
@@ -21,10 +23,10 @@ interface BlogListingProps {
     initialPage?: number;
 }
 
-interface CategoryFilter {
-    slug: string;
-    name: string;
-}
+const categoryFilters: CategoryFilter[] = [
+    { slug: "all", name: "All" },
+    ...categories.map((c) => ({ slug: c.slug, name: c.name })),
+];
 
 export function BlogListing({
     initialCategory,
@@ -99,13 +101,11 @@ export function BlogListing({
         setPage(newPage);
     };
 
-    // Category click handler
     const handleCategoryClick = (catSlug?: string) => {
         setPage(1);
         setCategory(catSlug === category ? undefined : catSlug);
     };
 
-    // Clear all filters handler
     const handleClearAll = () => {
         setSearchInput("");
         setDebouncedSearch("");
@@ -115,7 +115,6 @@ export function BlogListing({
     };
 
     const posts = data?.data ?? [];
-
     const hasActiveFilters = Boolean(category || tag || debouncedSearch);
 
     // Featured post only shown on page 1 with no filters active
@@ -127,12 +126,6 @@ export function BlogListing({
     const listedPosts = featured ? posts.slice(1) : posts;
     const showPagination = page > 1 || data?.hasMore;
 
-    // Sidebar category filters: all available categories, without post counts.
-    const categoryFilters: CategoryFilter[] = [
-        { slug: "all", name: "All" },
-        ...categories.map((c) => ({ slug: c.slug, name: c.name })),
-    ];
-
     const activeCategoryName =
         category === "all" || !category
             ? "All articles"
@@ -142,73 +135,14 @@ export function BlogListing({
     return (
         <div ref={containerRef}>
             <div className="grid gap-6 sm:gap-8 md:gap-10 md:grid-cols-[260px_minmax(0,1fr)]">
-                {/* Sidebar: search + categories (stacks on top on mobile) */}
-                <aside className="w-full min-w-0">
-                    <Card className="min-w-0 p-3 md:sticky md:top-28">
-                        <div className="relative mb-2">
-                            <Search
-                                aria-hidden
-                                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                            />
-                            <Input
-                                value={searchInput}
-                                onChange={(e) => setSearchInput(e.target.value)}
-                                maxLength={200}
-                                placeholder="Search articles…"
-                                aria-label="Search posts"
-                                className="h-9 pl-9 text-base sm:text-sm"
-                            />
-                            {searchInput && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => setSearchInput("")}
-                                    className="absolute right-1 top-1/2 size-7 -translate-y-1/2"
-                                    aria-label="Clear search"
-                                >
-                                    <X className="size-4" />
-                                </Button>
-                            )}
-                        </div>
-
-                        <nav
-                            aria-label="Blog categories"
-                            className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 pt-0.5 touch-pan-x md:mx-0 md:flex-col md:gap-0.5 md:overflow-visible md:px-0 md:pb-0 md:pt-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                        >
-                            {categoryFilters.map((c) => {
-                                const isActive =
-                                    !tag && (category ?? "all") === c.slug;
-                                return (
-                                    <button
-                                        key={c.slug}
-                                        type="button"
-                                        onClick={() =>
-                                            handleCategoryClick(
-                                                c.slug === "all"
-                                                    ? undefined
-                                                    : c.slug,
-                                            )
-                                        }
-                                        aria-current={
-                                            isActive ? "page" : undefined
-                                        }
-                                        className={
-                                            "flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:w-full md:shrink md:rounded-md md:px-3 md:py-2 md:text-sm " +
-                                            (isActive
-                                                ? "bg-secondary font-medium text-secondary-foreground"
-                                                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")
-                                        }
-                                    >
-                                        <span className="truncate">
-                                            {c.name}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </nav>
-                    </Card>
-                </aside>
+                <BlogSidebar
+                    searchInput={searchInput}
+                    onSearchChange={setSearchInput}
+                    categoryFilters={categoryFilters}
+                    activeCategory={category}
+                    hasTag={Boolean(tag)}
+                    onCategoryClick={handleCategoryClick}
+                />
 
                 {/* Main column: featured + posts */}
                 <div className="min-w-0">
@@ -291,109 +225,21 @@ export function BlogListing({
                         ) : (
                             <>
                                 {featured && <FeaturedPost post={featured} />}
-
                                 <PostList posts={listedPosts} />
                             </>
                         )}
 
                         {showPagination && (
-                            <nav
-                                aria-label="Pagination"
-                                className="mt-8 flex items-center justify-center gap-4 border-t border-border pt-6 text-sm sm:mt-10 sm:gap-6 sm:pt-8"
-                            >
-                                {page > 1 ? (
-                                    <Button
-                                        type="button"
-                                        variant="link"
-                                        size="sm"
-                                        disabled={isPending}
-                                        onClick={() =>
-                                            handlePageChange(page - 1)
-                                        }
-                                    >
-                                        ← Newer
-                                    </Button>
-                                ) : (
-                                    <span className="text-muted-foreground/40 select-none">
-                                        ← Newer
-                                    </span>
-                                )}
-                                <span className="text-xs text-muted-foreground sm:text-sm">
-                                    Page{" "}
-                                    <span className="tabular-nums text-foreground">
-                                        {page}
-                                    </span>
-                                </span>
-                                {data?.hasMore ? (
-                                    <Button
-                                        type="button"
-                                        variant="link"
-                                        size="sm"
-                                        disabled={isPending}
-                                        onClick={() =>
-                                            handlePageChange(page + 1)
-                                        }
-                                    >
-                                        Older →
-                                    </Button>
-                                ) : (
-                                    <span className="text-muted-foreground/40 select-none">
-                                        Older →
-                                    </span>
-                                )}
-                            </nav>
+                            <BlogPagination
+                                page={page}
+                                hasMore={data?.hasMore}
+                                isPending={isPending}
+                                onPageChange={handlePageChange}
+                            />
                         )}
                     </div>
                 </div>
             </div>
         </div>
     );
-}
-
-/** Group posts under month headings and render rows. */
-function PostList({ posts }: { posts: BlogPostsResult["data"] }) {
-    if (posts.length === 0) return null;
-
-    const groups = new Map<string, typeof posts>();
-    for (const post of posts) {
-        const key = monthLabel(post.publishedAt);
-        const group = groups.get(key);
-        if (group) group.push(post);
-        else groups.set(key, [post]);
-    }
-
-    return (
-        <>
-            {[...groups.entries()].map(([label, groupPosts]) => (
-                <section
-                    key={label}
-                    aria-label={label}
-                    className="mt-8 sm:mt-10"
-                >
-                    <div className="flex items-center gap-3 sm:gap-4">
-                        <h2 className="text-xs sm:text-sm font-medium text-muted-foreground">
-                            {label}
-                        </h2>
-                        <Separator className="flex-1" />
-                    </div>
-                    <ol>
-                        {groupPosts.map((post) => (
-                            <PostRow key={post.slug} post={post} />
-                        ))}
-                    </ol>
-                </section>
-            ))}
-        </>
-    );
-}
-
-function monthLabel(iso: string | null): string {
-    if (!iso) return "Undated";
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "Undated";
-    return d.toLocaleDateString("en", {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-    });
 }

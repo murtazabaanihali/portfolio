@@ -2,7 +2,8 @@ import { Heart } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { NAVIGATION_ITEMS, SOCIAL_LINKS } from "@/components/constant";
+import { SOCIAL_LINKS } from "@/components/constant";
+import { NAVIGATION_ITEMS } from "@/lib/constants";
 
 export function Footer() {
     return (

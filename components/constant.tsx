@@ -65,7 +65,6 @@ export const GithubIcon = ({ className, ...props }: any) => {
 export const SKILL_CATEGORIES = [
     {
         title: "Frontend Development",
-        gradient: "from-blue-500 to-cyan-500",
         skills: [
             { name: "HTML & CSS", icon: HTML5, url: "https://html.com" },
             {
@@ -85,7 +84,6 @@ export const SKILL_CATEGORIES = [
     },
     {
         title: "Backend Development",
-        gradient: "from-green-500 to-emerald-500",
         skills: [
             { name: "Node.js", icon: NodeJs, url: "https://nodejs.org" },
             {
@@ -120,7 +118,6 @@ export const SKILL_CATEGORIES = [
     },
     {
         title: "Database & Storage",
-        gradient: "from-orange-500 to-red-500",
         skills: [
             {
                 name: "PostgreSQL",
@@ -140,7 +137,6 @@ export const SKILL_CATEGORIES = [
     },
     {
         title: "Cloud & DevOps",
-        gradient: "from-indigo-500 to-purple-500",
         skills: [
             { name: "Docker", icon: Docker, url: "https://www.docker.com" },
             {
@@ -189,7 +185,6 @@ export const SKILL_CATEGORIES = [
     },
     {
         title: "AI & Machine Learning",
-        gradient: "from-violet-500 to-purple-500",
         skills: [
             {
                 name: "Hugging Face",
@@ -221,7 +216,6 @@ export const SKILL_CATEGORIES = [
     },
     {
         title: "Mobile & Desktop Development",
-        gradient: "from-purple-500 to-pink-500",
         skills: [
             {
                 name: "React Native",
@@ -303,5 +297,3 @@ export const ABOUT_SECTION_BADGES = [
     "🧠 Strategic Thinker",
     "🔥 Peak Performer",
 ];
-
-export * from "@/lib/constants";

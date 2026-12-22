@@ -1,15 +1,22 @@
-import shell from "./build/shell.html";
-import { defaultApi, type Posts, type Project } from "./lib/api";
+import type { Posts, Project } from "./lib/api";
 import { canonicalOrigin as site } from "./lib/blog/config";
 import type { Post } from "./lib/blog/contract";
-import { jsonLd, validSlug, xml } from "./lib/blog/public";
+import { validSlug, xml } from "./lib/blog/public";
 import { metadata } from "./lib/seo";
-
-interface Env {
-    ASSETS: Fetcher;
-    BLOG_CONTENT: R2Bucket;
-    VITE_API_URL?: string;
-}
+import {
+    api,
+    notFound,
+    page,
+    response,
+    unavailable,
+    type Env,
+} from "./worker/http";
+import {
+    blogSkeleton,
+    link,
+    projectDetailSkeleton,
+    projectsSkeleton,
+} from "./worker/skeletons";
 
 const media = "https://media-portfolio.dhem.io";
 const redirects = new Map([
@@ -29,62 +36,6 @@ const feeds = new Map([
     ["/llms.txt", ["blog/llms.txt", "text/plain"]],
     ["/sitemap-blog.xml", ["blog/sitemap.xml", "application/xml"]],
 ]);
-
-function response(
-    body: BodyInit,
-    type: string,
-    headers: Record<string, string> = {},
-) {
-    return new Response(body, {
-        headers: {
-            "Content-Type": type + "; charset=utf-8",
-            "Cache-Control": "public, max-age=0, s-maxage=30",
-            "X-Content-Type-Options": "nosniff",
-            "X-Frame-Options": "DENY",
-            "Referrer-Policy": "strict-origin-when-cross-origin",
-            ...headers,
-        },
-    });
-}
-
-function page(head: string, body: string | ReadableStream, data?: unknown) {
-    return new HTMLRewriter()
-        .on("head", {
-            element(el) {
-                el.append(head, { html: true });
-            },
-        })
-        .on("#content", {
-            element(el) {
-                el.setInnerContent(body, { html: true });
-                if (data)
-                    el.after(
-                        `<script type="application/json" id="page-data">${jsonLd(data)}</script>`,
-                        { html: true },
-                    );
-            },
-        })
-        .transform(response(shell, "text/html"));
-}
-
-async function notFound(url: URL, env: Env) {
-    const asset = await env.ASSETS.fetch(new URL("/404", url));
-    return new Response(asset.body, {
-        status: 404,
-        headers: {
-            "Content-Type": "text/html; charset=utf-8",
-            "Cache-Control": "no-store",
-            "X-Robots-Tag": "noindex",
-        },
-    });
-}
-
-function unavailable(status = 503) {
-    return new Response("Temporarily unavailable. Please retry.", {
-        status,
-        headers: { "Cache-Control": "no-store", "Retry-After": "60" },
-    });
-}
 
 async function article(url: URL, env: Env, slug: string, raw: boolean) {
     if (!validSlug(slug)) return notFound(url, env);
@@ -119,23 +70,6 @@ async function article(url: URL, env: Env, slug: string, raw: boolean) {
     });
     // Only the trusted CLI-rendered, HTML-disabled Markdown artifact is inserted as HTML.
     return page(head, object.body);
-}
-
-async function api(env: Env, path: string) {
-    return fetch((env.VITE_API_URL || defaultApi) + path, {
-        signal: AbortSignal.timeout(8000),
-        redirect: "manual",
-    });
-}
-
-function preview(title: string, description: string, links = "") {
-    return `<main class="container max-w-6xl pt-32 pb-20"><h1 class="text-4xl font-bold">${xml(title)}</h1>
-        <p class="my-6 text-muted-foreground">${xml(description)}</p>${links}</main>`;
-}
-
-function link(path: string, title: string, description: string) {
-    return `<article class="py-4"><h2 class="font-serif text-xl"><a href="${xml(path)}">${xml(title)}</a></h2>
-        <p class="text-muted-foreground">${xml(description)}</p></article>`;
 }
 
 async function blog(url: URL, env: Env) {
@@ -177,7 +111,7 @@ async function blog(url: URL, env: Env) {
             : "";
     const html = page(
         head,
-        preview("Notes from building software.", description, links + next),
+        blogSkeleton(posts, description, filtered, links + next),
         posts,
     );
     if (filtered || (posts.page > 1 && !posts.data.length))
@@ -220,7 +154,7 @@ async function projects(url: URL, env: Env) {
                 link("/projects/" + p.slug, p.title, p.shortDescription),
             )
             .join("");
-        return page(head, preview("My Projects", description, links), data);
+        return page(head, projectsSkeleton(data, links), data);
     }
     const project = data.find((p) => path === "/projects/" + p.slug);
     if (!project) return notFound(url, env);
@@ -237,9 +171,7 @@ async function projects(url: URL, env: Env) {
     // Project descriptions are rich text. Escape the text preview; only the
     // browser renders rich markup after sanitizing it.
     const overview = xml(project.description.replace(/<[^>]*>/g, " "));
-    const details = `<img src="${xml(image)}" alt="${xml(title)}" class="w-full aspect-video object-contain">
-        <p class="my-6">${overview}</p><p>${xml(project.techStack.join(", "))}</p>`;
-    return page(head, preview(title, shortDescription, details), project);
+    return page(head, projectDetailSkeleton(project, image, overview), project);
 }
 
 async function route(url: URL, env: Env) {
