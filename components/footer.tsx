@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Heart } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -11,12 +10,12 @@ export function Footer() {
             <div className="container mx-auto px-4 py-12 max-w-6xl">
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-8">
                     <div>
-                        <Link
+                        <a
                             href="/"
                             className="block text-lg font-bold tracking-tight text-foreground hover:text-foreground/80 transition-colors"
                         >
                             Murtaza Baanihali
-                        </Link>
+                        </a>
                         <p className="text-muted-foreground mt-2 max-w-xs text-sm">
                             Full-stack developer &amp; founder.
                         </p>
@@ -27,13 +26,13 @@ export function Footer() {
                             Menu
                         </span>
                         {NAVIGATION_ITEMS.map((link) => (
-                            <Link
+                            <a
                                 key={link.href}
                                 href={link.href}
                                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                             >
                                 {link.name}
-                            </Link>
+                            </a>
                         ))}
                     </nav>
 
@@ -41,18 +40,18 @@ export function Footer() {
                         <span className="text-xs uppercase text-muted-foreground font-semibold mb-1 tracking-wider">
                             Legal
                         </span>
-                        <Link
+                        <a
                             href="/privacy"
                             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                         >
                             Privacy Policy
-                        </Link>
-                        <Link
+                        </a>
+                        <a
                             href="/terms"
                             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                         >
                             Terms of Service
-                        </Link>
+                        </a>
                     </nav>
 
                     <div>

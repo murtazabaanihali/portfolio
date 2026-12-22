@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -28,10 +27,10 @@ export function PolicyView({ type, content }: PolicyViewProps) {
             size="sm"
             className="gap-2 text-muted-foreground hover:text-foreground -ml-2"
           >
-            <Link href="/">
+            <a href="/">
               <ArrowLeft className="h-4 w-4" />
               <span>Back to Home</span>
-            </Link>
+            </a>
           </Button>
 
           {/* Tab Switcher */}
@@ -45,10 +44,10 @@ export function PolicyView({ type, content }: PolicyViewProps) {
                 !isPrivacy && "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Link href="/privacy">
+              <a href="/privacy">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>Privacy Policy</span>
-              </Link>
+              </a>
             </Button>
             <Button
               asChild
@@ -59,10 +58,10 @@ export function PolicyView({ type, content }: PolicyViewProps) {
                 isPrivacy && "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Link href="/terms">
+              <a href="/terms">
                 <FileText className="h-3.5 w-3.5" />
                 <span>Terms of Service</span>
-              </Link>
+              </a>
             </Button>
           </div>
         </div>

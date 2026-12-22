@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowUpRight, Download, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -27,24 +26,24 @@ export function HeroSection() {
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                     <Button asChild size="lg">
-                        <Link href="/projects">
+                        <a href="/projects">
                             View My Work
                             <ArrowUpRight className="ml-2 h-4 w-4" />
-                        </Link>
+                        </a>
                     </Button>
                     <Button asChild variant="outline" size="lg">
-                        <Link href="#contact">
+                        <a href="#contact">
                             <Mail className="mr-2 h-4 w-4" />
                             Get In Touch
-                        </Link>
+                        </a>
                     </Button>
                 </div>
                 <div className="mx-auto mt-6">
                     <Button asChild variant="link" size="sm">
-                        <Link href={getImageFullURL("0001-Murtaza-Baanihali-Resume-Final.pdf")} target="_blank">
+                        <a href={getImageFullURL("0001-Murtaza-Baanihali-Resume-Final.pdf")} target="_blank">
                             <Download className="mr-2 h-4 w-4" />
                             Download My Resume
-                        </Link>
+                        </a>
                     </Button>
                 </div>
             </div>

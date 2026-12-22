@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -42,12 +41,12 @@ export function Navigation() {
         <header className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-4xl px-4">
             <nav className="rounded-full border border-border bg-background/80 backdrop-blur-md shadow-sm">
                 <div className="flex items-center justify-between px-4 sm:px-6 py-2.5">
-                    <Link
+                    <a
                         href="/"
                         className="text-base sm:text-lg font-bold tracking-tight text-foreground transition-colors hover:text-foreground/80"
                     >
                         Murtaza Baanihali
-                    </Link>
+                    </a>
                     <div className="hidden md:flex items-center gap-1">
                         {NAVIGATION_ITEMS.map((item) => (
                             <Button
@@ -57,7 +56,7 @@ export function Navigation() {
                                 size="sm"
                                 onClick={onClick}
                             >
-                                <Link href={item.href}>{item.name}</Link>
+                                <a href={item.href}>{item.name}</a>
                             </Button>
                         ))}
                         <div className="ml-1 pl-1 border-l border-border">
@@ -85,7 +84,7 @@ export function Navigation() {
                                                 setIsOpen(false);
                                             }}
                                         >
-                                            <Link href={item.href}>{item.name}</Link>
+                                            <a href={item.href}>{item.name}</a>
                                         </Button>
                                     ))}
                                 </div>

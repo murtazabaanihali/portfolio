@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,10 +24,10 @@ export function ProjectDetail({ slug }: ProjectDetailProps) {
             {(isLoading || project) && (
                 <div className="mt-12">
                     <Button asChild variant="ghost" size="sm" className="mb-4 -ml-3">
-                        <Link href="/projects">
+                        <a href="/projects">
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Projects
-                        </Link>
+                        </a>
                     </Button>
                 </div>
             )}

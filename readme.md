@@ -17,14 +17,22 @@ Welcome to my personal portfolio repository! This project showcases my skills, e
 - Tailwind CSS
 - Shadcn UI
 - TypeScript
-- AWS Cloudfront
+- Cloudflare Workers, Static Assets and R2
 
-## Policy documents
+## Cloudflare builds
 
-`/privacy` and `/terms` render Markdown from the R2 bucket `portfolio` through
-`NEXT_PUBLIC_MEDIA_CDN_DOMAIN`. The Markdown is stored only in R2.
+Use `bun run cf:build` (or `bun run preview`), not a bare OpenNext build.
+The build needs database and media CDN access. It stages public HTML, project
+JSON, robots and OpenNext assets under `build/worker-assets`. Rebuild and
+redeploy after project or policy changes. Policy sources are
+`assets/policies/{privacy-policy,terms-of-service}.md` on the media CDN.
+Purge stale CDN files before rebuilding. Normal document links avoid RSC
+requests for static HTML. The contact form posts to `/api/contact`.
 
-To publish an update, upload the changed file to `assets/plocies/<filename>` in
-that bucket with content type `text/markdown; charset=utf-8`. Purge the updated
-file's public CDN URL if the change needs to appear immediately. The app does not
-need to be rebuilt for policy text changes.
+Blog publishing does not require a redeploy. See [blog tooling](tools/blog/README.md).
+Search, pagination and filtering use `GET /api/posts` with per-location edge
+caching plus Redis. The article page reads small R2 metadata for SEO and
+404s; the browser fetches one article JSON from the public media domain.
+Use an allowed origin (e.g. localhost:3000) for browser previews.
+Set `ANALYTICS_URL` to the public Umami origin and `ANALYTICS_WEBSITE_ID`
+at build time. The browser contacts that origin directly.

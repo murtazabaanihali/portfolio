@@ -1,7 +1,7 @@
 /**
  * Smoke test for Cloudflare Worker blog rendering and endpoints.
  * Run after seed-local.ts and OpenNext preview.
- * Validates SSR markers, SEO headers, noindex flags, and draft exclusion.
+ * Validates metadata, raw Markdown, static pages and draft exclusion.
  */
 
 const base = process.argv[2] || "http://localhost:8787";
@@ -65,23 +65,18 @@ for (const path of paths) {
 
   if (path === "/blog/local-preview-fixture") {
     for (const marker of [
-      "WORKER_SSR_ARTICLE_MARKER",
       "application/ld+json",
       'rel="canonical"',
       'property="og:type" content="article"',
-      "Table of contents",
     ]) {
       if (!body.includes(marker)) {
         errors.push("missing " + marker);
       }
     }
-    if (!/<p>WORKER_SSR_ARTICLE_MARKER/.test(body)) {
-      errors.push("article absent from rendered HTML paragraph");
-    }
   }
 
-  if (path.includes("?") && !body.includes('content="noindex, follow"')) {
-    errors.push("filter not noindex");
+  if (path.endsWith("/raw.md") && !body.includes("WORKER_RAW_ARTICLE_MARKER")) {
+    errors.push("raw article missing");
   }
 
   if (

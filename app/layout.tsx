@@ -99,10 +99,11 @@ export default function RootLayout({
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            {process.env.ANALYTICS_WEBSITE_ID && (
+            {process.env.ANALYTICS_URL && process.env.ANALYTICS_WEBSITE_ID && (
                 <Script
                     async
-                    src="/tk.js"
+                    src={new URL("/x.js", process.env.ANALYTICS_URL).href}
+                    data-host-url={new URL(process.env.ANALYTICS_URL).origin}
                     data-website-id={process.env.ANALYTICS_WEBSITE_ID}
                 />
             )}

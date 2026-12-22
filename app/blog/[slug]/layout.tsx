@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getArticle } from "@/lib/blog/store";
-import { jsonLd, slugSchema } from "@/lib/blog/contract";
+import { getArticleMeta } from "@/lib/blog/store";
+import { jsonLd } from "@/lib/blog/public";
 import { categories, coverUrl, defaultAuthor, siteUrl } from "@/lib/blog/config";
 
 export const revalidate = 604800; // 7 days (high TTL)
 type Props = { params: Promise<{ slug: string }> };
 
 async function article(slug: string) {
-  if (!slugSchema.safeParse(slug).success) notFound();
-  const post = await getArticle(slug);
+  const post = await getArticleMeta(slug);
   if (!post) notFound();
   return post;
 }

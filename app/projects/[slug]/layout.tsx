@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { getProjectBySlug } from "@/actions";
+import { publicProjects } from "@/lib/projects";
 import { getImageFullURL } from "@/lib/utils";
 import { siteUrl } from "@/lib/blog/config";
 
-export const revalidate = 604800; // 7 days (high TTL)
+export async function generateStaticParams() {
+    return (await publicProjects()).map(({ slug }) => ({ slug }));
+}
 
 interface ProjectPageProps {
     params: Promise<{
@@ -13,7 +15,7 @@ interface ProjectPageProps {
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
     const { slug } = await params;
-    const project = await getProjectBySlug(slug);
+    const project = (await publicProjects()).find(p => p.slug === slug);
     if (!project) {
         return {
             title: "Project Not Found",

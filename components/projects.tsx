@@ -1,7 +1,6 @@
 "use client";
 
 import { Filter } from "lucide-react";
-import Link from "next/link";
 import Image from "next/image";
 
 import {
@@ -67,7 +66,7 @@ export const ProjectsClientSide = () => {
                             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
                         >
                             {data.projects.map((project) => (
-                                <Link
+                                <a
                                     key={project.id}
                                     href={`/projects/${project.slug}`}
                                     className="group block h-full"
@@ -126,7 +125,7 @@ export const ProjectsClientSide = () => {
                                             </div>
                                         </CardContent>
                                     </Card>
-                                </Link>
+                                </a>
                             ))}
                         </div>
                         <div className="mt-12 flex justify-center">

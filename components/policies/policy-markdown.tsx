@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import rehypeSlug from "rehype-slug";
 import { ExternalLink, Hash } from "lucide-react";
@@ -164,12 +163,12 @@ export function PolicyMarkdown({ content }: PolicyMarkdownProps) {
             }
 
             return (
-              <Link
+              <a
                 href={targetHref}
                 className="text-primary hover:text-primary/80 font-medium underline underline-offset-4 transition-colors"
               >
                 {children}
-              </Link>
+              </a>
             );
           },
         }}

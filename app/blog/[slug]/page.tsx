@@ -2,9 +2,8 @@
 
 import { use } from "react";
 import { notFound } from "next/navigation";
-import { useArticle, useRelatedPosts } from "@/swr/blog";
+import { useArticle } from "@/swr/blog";
 import Image from "next/image";
-import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
@@ -23,11 +22,10 @@ import { categoryName, formatDate } from "@/lib/blog/format";
 export default function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { data: article, error } = useArticle(slug);
-  const { data: related = [], isLoading: loadingRelated } = useRelatedPosts(slug, article?.post.category);
   if (error) throw error;
   if (article === null) notFound();
   if (!article) return <ArticleSkeleton />;
-  const { post: p, body, toc, minutes } = article;
+  const { post: p, body, toc, minutes, related } = article;
   const url = siteUrl("/blog/" + p.slug);
   const initials = p.author
     .split(/\s+/)
@@ -44,19 +42,19 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
               aria-label="Breadcrumb"
               className="text-sm text-muted-foreground"
             >
-              <Link
+              <a
                 href="/blog"
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
               >
                 <ArrowLeft aria-hidden className="size-3.5" /> All articles
-              </Link>
+              </a>
               <span aria-hidden> / </span>
-              <Link
+              <a
                 href={`/blog?category=${p.category}`}
                 className="transition-colors hover:text-primary"
               >
                 {categoryName(p.category)}
-              </Link>
+              </a>
             </nav>
             <h1 className="mt-6 font-serif text-[2.1rem] font-bold leading-[1.12] tracking-tight sm:text-[2.6rem]">
               {p.title}
@@ -181,11 +179,11 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
             {p.tags.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {p.tags.map((tag) => (
-                  <Link key={tag} href={`/blog?tag=${encodeURIComponent(tag)}`}>
+                  <a key={tag} href={`/blog?tag=${encodeURIComponent(tag)}`}>
                     <Badge variant="secondary" className="cursor-pointer hover:bg-secondary/80">
                       #{tag}
                     </Badge>
-                  </Link>
+                  </a>
                 ))}
               </div>
             )}
@@ -193,7 +191,6 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
         </article>
       </div>
 
-      {loadingRelated && <p role="status" className="mx-auto max-w-3xl px-5 pb-24 text-muted-foreground">Loading related articles…</p>}
       {related.length > 0 && (
         <section
           aria-label="Related articles"
@@ -206,7 +203,7 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
             <div className="mt-6 grid gap-8 sm:grid-cols-3">
               {related.map((r) => (
                 <article key={r.slug} className="group">
-                  <Link href={`/blog/${r.slug}`} className="block">
+                  <a href={`/blog/${r.slug}`} className="block">
                     <Image
                       src={coverUrl(r.cover.src)}
                       alt={r.cover.alt}
@@ -224,7 +221,7 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
                     <h3 className="mt-1 font-serif font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
                       {r.title}
                     </h3>
-                  </Link>
+                  </a>
                 </article>
               ))}
             </div>

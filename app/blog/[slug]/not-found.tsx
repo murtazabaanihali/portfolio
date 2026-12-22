@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
@@ -12,7 +11,7 @@ export default function NotFound() {
         This article may have been unpublished, or the link is incorrect.
       </p>
       <Button asChild className="mt-8">
-        <Link href="/blog">Browse all articles →</Link>
+        <a href="/blog">Browse all articles →</a>
       </Button>
     </main>
   );

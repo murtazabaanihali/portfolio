@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 import { coverUrl } from "@/lib/blog/config";
 import { categoryName, formatDate } from "@/lib/blog/format";
@@ -7,7 +6,7 @@ import type { Post } from "@/lib/blog/contract";
 export function PostRow({ post }: { post: Post }) {
   return (
     <li className="group border-b border-border/60 py-4 sm:py-6 last:border-b-0">
-      <Link href={`/blog/${post.slug}`} className="block">
+      <a href={`/blog/${post.slug}`} className="block">
         <article className="flex items-start gap-3.5 sm:gap-6">
           {/* Public CDN images bypass Next image cache so no extra freshness TTL. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -42,7 +41,7 @@ export function PostRow({ post }: { post: Post }) {
             </p>
           </div>
         </article>
-      </Link>
+      </a>
     </li>
   );
 }
