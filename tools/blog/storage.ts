@@ -106,7 +106,7 @@ export class R2Storage implements Storage {
           Body: body,
           ContentType: type,
           CacheControl:
-            /\/(article\.json|meta\.json|index\.json|rss\.xml|llms\.txt)$/.test(key)
+            /\/(post\.md|meta\.json|index\.json|rss\.xml|llms\.txt)$/.test(key)
               ? "public, max-age=60, s-maxage=300"
               : key.startsWith("blog/posts/") || key.startsWith("blog/objects/")
               ? "public, max-age=604800, immutable"

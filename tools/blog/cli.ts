@@ -26,7 +26,7 @@ Commands:
   list                                   List all published posts
   unpublish <slug> --yes                 Unpublish a post (removes from manifest)
   delete <slug> --yes                    Permanently delete a post and its files
-  derive [--dry-run | --yes]             Regenerate published article JSON and feeds
+  derive [--dry-run | --yes] [--prune-articles]  Rebuild metadata and feeds; optionally remove legacy article.json
   migrate [--yes] [--dry-run]            Migrate legacy blog/objects/ to blog/posts/<slug>/
   init --yes                             Initialize empty blog manifest in R2
   lock-status                            Check active publishing lock
@@ -87,6 +87,7 @@ async function main() {
     options: {
       yes: { type: "boolean" },
       "dry-run": { type: "boolean" },
+      "prune-articles": { type: "boolean" },
       cover: { type: "string" },
       "cover-alt": { type: "string" },
       title: { type: "string" },
@@ -282,7 +283,7 @@ async function main() {
 
     case "derive": {
       if (!options["dry-run"]) requireYes();
-      result = await service.backfill(Boolean(options["dry-run"]));
+      result = await service.backfill(Boolean(options["dry-run"]), options["prune-articles"]);
       break;
     }
 

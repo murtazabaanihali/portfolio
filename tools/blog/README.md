@@ -18,9 +18,11 @@ bun run blog derive --yes
 ```
 
 This reads only published manifest entries. It does not rewrite source content,
-the manifest, or DB rows. `article.json` contains the body, metadata, reading
-time, TOC and related cards; `meta.json` supplies the Worker with SEO data and
-the source key. JSON has a short cache lifetime. The media origin must permit
+the manifest, or DB rows. The browser fetches `post.md` and `meta.json` in
+parallel. Metadata includes SEO data, source key, reading time, TOC and related
+articles as `{ slug, imageKey }` pairs. After deploying the new reader, use `bun run blog derive --prune-articles --dry-run`
+then replace `--dry-run` with `--yes` to delete legacy `article.json` files.
+The media origin must permit
 CORS GET/HEAD from the site and local browser origins. Rebuilding all articles
 takes the publishing lock; avoid concurrent edits.
 

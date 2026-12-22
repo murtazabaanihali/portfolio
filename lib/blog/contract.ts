@@ -1,3 +1,4 @@
+import { splitMarkdown } from "./markdown";
 import { z } from "zod";
 import { parseDocument, stringify } from "yaml";
 import { unified } from "unified";
@@ -113,15 +114,11 @@ export function rewriteImageUrls(body: string, urls: Map<string, string>): strin
 }
 
 export function parsePost(raw: string, local = false): { meta: Post; body: string } {
-  if (raw.length > 500_000) throw new Error("Markdown exceeds 500KB");
-  const cleaned = raw.replace(/^\uFEFF/, "").trim().replace(/^```(?:markdown|md)?\r?\n/i, "").replace(/\r?\n```$/i, "");
-  const match = cleaned.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]+)$/);
-  if (!match) throw new Error("Expected YAML frontmatter and a nonempty Markdown body");
-  const document = parseDocument(match[1], { uniqueKeys: true });
+  const { frontmatter, body } = splitMarkdown(raw);
+  const document = parseDocument(frontmatter, { uniqueKeys: true });
   if (document.errors.length) throw new Error(document.errors[0].message);
   const meta = (local ? postBaseSchema : postSchema).parse(document.toJS({ maxAliasCount: 0 }));
   if (!local && meta.cover.src.startsWith("./")) throw new Error("Local cover not resolved");
-  const body = match[2].trim() + "\n";
   if (body.trim().length < 40) throw new Error("Article body is too short");
   const tree = markdownTree(body);
   const imageIds = new Set(imageNodes(body).filter(node => node.type === "definition").map(node => node.identifier));

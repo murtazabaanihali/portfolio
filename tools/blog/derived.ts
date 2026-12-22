@@ -34,7 +34,8 @@ function relatedFor(posts: Entry[]) {
     newest.set(entry.meta.category, group);
   }
   return (entry: Entry) => newest.get(entry.meta.category)!
-    .filter(p => p.meta.slug !== entry.meta.slug).slice(0, 3).map(p => p.meta);
+    .filter(p => p.meta.slug !== entry.meta.slug).slice(0, 3)
+    .map(({ meta }) => ({ slug: meta.slug, imageKey: meta.cover.src }));
 }
 
 export async function derive(storage: Pick<Storage, "get" | "put" | "remove">, posts: Entry[], previous: Entry[] = [], dryRun = false) {
@@ -56,11 +57,10 @@ export async function derive(storage: Pick<Storage, "get" | "put" | "remove">, p
       if (!source) throw new Error("Missing " + entry.key);
       const { meta, body } = parsePost(text(source));
       if (meta.slug !== post.slug) throw new Error("Slug mismatch: " + entry.key);
-      const payload = bytes(JSON.stringify({ post, body, ...articleInfo(body), related: after(entry) }));
+      const payload = bytes(JSON.stringify({ meta: post, key: entry.key, ...articleInfo(body), related: after(entry) }));
       const prefix = "blog/posts/" + post.slug + "/";
       if (!dryRun) {
-        await storage.put(prefix + "article.json", payload, "application/json");
-        await storage.put(prefix + "meta.json", bytes(JSON.stringify({ meta: post, key: entry.key })), "application/json");
+        await storage.put(prefix + "meta.json", payload, "application/json");
       }
     }));
     for (const result of batch) if (result.status === "rejected") throw result.reason;

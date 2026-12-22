@@ -316,10 +316,18 @@ export class BlogService {
     );
   }
 
-  async backfill(dryRun: boolean) {
+  async backfill(dryRun: boolean, pruneArticles = false) {
     const owner = dryRun ? undefined : await this.acquireLock();
     try {
-      return await derive(this.storage, (await this.manifest()).posts, [], dryRun);
+      const posts = (await this.manifest()).posts;
+      const result = await derive(this.storage, posts, [], dryRun);
+      if (!pruneArticles) return result;
+      const legacy = (await this.storage.list("blog/posts/"))
+        .filter(({ key }) => /^blog\/posts\/[a-z0-9-]+\/article\.json$/.test(key));
+      if (!dryRun) {
+        for (const { key } of legacy) await this.storage.remove(key);
+      }
+      return { ...result, legacyArticles: legacy.length };
     } finally {
       if (owner) await this.releaseLock(owner);
     }

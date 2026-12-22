@@ -201,25 +201,19 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
               More in {categoryName(p.category)}
             </h2>
             <div className="mt-6 grid gap-8 sm:grid-cols-3">
-              {related.map((r) => (
-                <article key={r.slug} className="group">
-                  <a href={`/blog/${r.slug}`} className="block">
+              {related.map(({ slug, imageKey }) => (
+                <article key={slug} className="group">
+                  <a href={`/blog/${slug}`} className="block">
                     <Image
-                      src={coverUrl(r.cover.src)}
-                      alt={r.cover.alt}
+                      src={coverUrl(imageKey)}
+                      alt=""
                       width={400}
                       height={260}
                       className="aspect-[3/2] w-full rounded-lg object-cover"
                       unoptimized
                     />
-                    <time
-                      dateTime={r.publishedAt!}
-                      className="mt-3 block text-sm text-muted-foreground"
-                    >
-                      {formatDate(r.publishedAt!)}
-                    </time>
-                    <h3 className="mt-1 font-serif font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
-                      {r.title}
+                    <h3 className="mt-3 font-serif font-semibold leading-snug tracking-tight capitalize transition-colors group-hover:text-primary">
+                      {slug.replaceAll("-", " ")}
                     </h3>
                   </a>
                 </article>

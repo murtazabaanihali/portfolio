@@ -371,16 +371,26 @@ describe("BlogService publishing and management", () => {
       // Verify files in R2
       expect(await storage.get("blog/posts/bulk-post-1/post.md")).not.toBeNull();
       expect(await storage.get("blog/posts/bulk-post-2/post.md")).not.toBeNull();
-      const article = async () => JSON.parse(text((await storage.get("blog/posts/bulk-post-1/article.json"))!));
+      const legacy = "blog/posts/bulk-post-1/article.json";
+      expect(await storage.get(legacy)).toBeNull();
+      const article = async () => JSON.parse(text((await storage.get("blog/posts/bulk-post-1/meta.json"))!));
       const payload = await article();
+      expect(payload.body).toBeUndefined();
+      expect(payload.key).toBe("blog/posts/bulk-post-1/post.md");
       expect(payload.toc).toHaveLength(1);
       expect(payload.minutes).toBeGreaterThan(0);
-      expect(payload.related.map((p: Post) => p.slug)).toEqual(["bulk-post-2"]);
+      expect(payload.related).toEqual([{
+        slug: "bulk-post-2",
+        imageKey: manifest.posts.find(p => p.meta.slug === "bulk-post-2")!.meta.cover.src,
+      }]);
       const original = (await storage.get(MANIFEST_KEY))!.etag;
-      await storage.remove("blog/posts/bulk-post-1/article.json");
-      await service.backfill(true);
-      expect(await storage.get("blog/posts/bulk-post-1/article.json")).toBeNull();
-      await service.backfill(false);
+      await storage.put(legacy, bytes("{}"), "application/json");
+      await storage.remove("blog/posts/bulk-post-1/meta.json");
+      await service.backfill(true, true);
+      expect(await storage.get("blog/posts/bulk-post-1/meta.json")).toBeNull();
+      expect(await storage.get(legacy)).not.toBeNull();
+      await service.backfill(false, true);
+      expect(await storage.get(legacy)).toBeNull();
       expect(await article()).toEqual(payload);
       expect((await storage.get(MANIFEST_KEY))!.etag).toBe(original);
       await service.unpublish("bulk-post-2");
@@ -834,8 +844,8 @@ This is the original body markdown that must be preserved.
 
       expect(updateResult.success).toBe(true);
       expect(updateResult.title).toBe("Updated Brand New Title Here");
-      const json = await storage.get("blog/posts/test-update-post/article.json");
-      expect(JSON.parse(text(json!)).post.title).toBe(updateResult.title);
+      const json = await storage.get("blog/posts/test-update-post/meta.json");
+      expect(JSON.parse(text(json!)).meta.title).toBe(updateResult.title);
 
       // Verify manifest
       const manifest = await service.manifest();
