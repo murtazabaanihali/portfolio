@@ -49,20 +49,3 @@ export async function withRedisCache<T>(
 
     return fresh;
 }
-
-/**
- * Delete one or more keys from Redis cache.
- */
-export async function invalidateRedisCache(keys: string | string[]): Promise<void> {
-    const client = getRedisClient();
-    if (!client) return;
-
-    try {
-        const keyList = Array.isArray(keys) ? keys : [keys];
-        if (keyList.length > 0) {
-            await client.del(...keyList);
-        }
-    } catch (error) {
-        console.warn("Redis cache invalidation error:", error);
-    }
-}

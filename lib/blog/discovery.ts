@@ -1,5 +1,6 @@
 import { categories, coverUrl, defaultAuthor, siteUrl } from "./config";
-import { xml, type Entry } from "./contract";
+import type { Entry } from "./contract";
+import { xml } from "./public";
 export const publishedIndex = (posts: Entry[]) => ({
   version: 1,
   posts: posts.map(({ meta }) => ({

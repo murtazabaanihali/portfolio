@@ -1,13 +1,12 @@
-import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function ArticleSkeleton() {
   return (
     <div className="mx-auto max-w-3xl px-5 pb-24 pt-28 sm:px-8">
-      <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
+      <a href="/blog" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
         <ArrowLeft aria-hidden className="size-3.5" /> All articles
-      </Link>
+      </a>
       <div role="status">
         <span className="sr-only">Loading article…</span>
         <Skeleton className="mt-6 h-9 w-5/6 sm:h-12" />

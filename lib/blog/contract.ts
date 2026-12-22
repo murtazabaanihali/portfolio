@@ -150,5 +150,4 @@ export function articleInfo(body: string) {
   });
   return { toc, minutes: Math.max(1, Math.ceil(toString(tree).split(/\s+/).length / 220)) };
 }
-export const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-export const xml = (s: string) => s.replace(/[<>&"']/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]!));
+export { jsonLd, xml } from "./public";

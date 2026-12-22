@@ -19,18 +19,21 @@ const nextConfig = {
       },
     ],
   },
-  async rewrites() {
-    if (!process.env.ANALYTICS_URL) return [];
-    return [
-      {
-        source: "/tk.js",
-        destination: `${process.env.ANALYTICS_URL}/x.js`,
-      },
-      {
-        source: "/api/send",
-        destination: `${process.env.ANALYTICS_URL}/api/send`,
-      },
-    ];
+  async redirects() {
+    // Preserve links to the former public files on the blog's media CDN.
+    const logos = {
+      "dhem-logo.png": "dhem-logo-1024.png",
+      "dhem-logo.svg": "dhem-logo-1024.png",
+      "dhem-logo-padded.png": "dhem-logo-padding.png",
+      "dhem-text-logo.svg": "dhem-text-logo.svg",
+      "dhem-text-logo-dark.svg": "dhem-text-logo-dark.svg",
+      "favicon-32x32.png": "dhem-logo-64.png",
+    };
+    return Object.entries(logos).map(([source, file]) => ({
+      source: `/${source}`,
+      destination: new URL(`/assets/dhem/${file}`, process.env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN).href,
+      permanent: true,
+    }));
   },
   async headers() {
     return [

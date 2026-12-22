@@ -16,6 +16,8 @@ const eslintConfig = [
   {
     rules: {
       "react/no-unescaped-entities": "off",
+      // Static Assets serve HTML, not Next.js client-navigation RSC payloads.
+      "@next/next/no-html-link-for-pages": "off",
     },
   },
 ];

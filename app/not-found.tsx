@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -18,7 +17,7 @@ export default function Custom404() {
                 Sorry, we couldn&apos;t find the page you&apos;re looking for. It may have been moved or doesn&apos;t exist.
             </p>
             <Button asChild className="mt-8">
-                <Link href="/">Back to Home</Link>
+                <a href="/">Back to Home</a>
             </Button>
         </div>
     );

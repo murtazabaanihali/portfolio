@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Shield, FileText, ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -36,10 +35,10 @@ export function PolicyFooterCard({ type }: PolicyFooterCardProps) {
             </p>
           </div>
           <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5">
-            <Link href={isPrivacy ? "/terms" : "/privacy"}>
+            <a href={isPrivacy ? "/terms" : "/privacy"}>
               <span>{isPrivacy ? "Read Terms of Service" : "Read Privacy Policy"}</span>
               <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </a>
           </Button>
         </CardContent>
       </Card>

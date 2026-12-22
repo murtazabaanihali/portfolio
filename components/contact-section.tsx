@@ -17,7 +17,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { SOCIAL_LINKS } from "@/components/constant";
-import { contactMe } from "@/actions";
 import { trackUmamiEvent } from "@/lib/analytics";
 
 export default function ContactSection() {
@@ -39,7 +38,8 @@ export default function ContactSection() {
         }
 
         try {
-            const sent = await contactMe(form);
+            const response = await fetch("/api/contact", { method: "POST", body: form });
+            const sent = await response.json();
             if (sent?.error) toast.error(sent.error);
             if (sent?.success) toast.success(sent.success);
 

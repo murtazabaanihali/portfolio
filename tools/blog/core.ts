@@ -1,3 +1,4 @@
+import { derive } from "./derived";
 import { randomUUID } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, resolve, extname, join } from "node:path";
@@ -315,6 +316,21 @@ export class BlogService {
     );
   }
 
+  async backfill(dryRun: boolean) {
+    const owner = dryRun ? undefined : await this.acquireLock();
+    try {
+      return await derive(this.storage, (await this.manifest()).posts, [], dryRun);
+    } finally {
+      if (owner) await this.releaseLock(owner);
+    }
+  }
+
+  private async saveManifest(previous: Manifest, next: Manifest) {
+    manifestSchema.parse(next);
+    await derive(this.storage, next.posts, previous.posts);
+    await this.storage.put(MANIFEST_KEY, bytes(JSON.stringify(next, null, 2)), "application/json");
+  }
+
   /** Acquire conditional publishing lock in R2. */
   async acquireLock(owner = randomUUID()): Promise<string> {
     try {
@@ -616,12 +632,7 @@ export class BlogService {
         posts: updatedPosts,
       };
 
-      manifestSchema.parse(newManifest);
-      await this.storage.put(
-        MANIFEST_KEY,
-        bytes(JSON.stringify(newManifest, null, 2)),
-        "application/json",
-      );
+      await this.saveManifest(manifest, newManifest);
 
       const publishedCount = results.filter((r) => r.status === "ok").length;
 
@@ -899,12 +910,7 @@ export class BlogService {
         posts: updatedPosts,
       };
 
-      manifestSchema.parse(newManifest);
-      await this.storage.put(
-        MANIFEST_KEY,
-        bytes(JSON.stringify(newManifest, null, 2)),
-        "application/json",
-      );
+      await this.saveManifest(manifest, newManifest);
 
       const updatedCount = results.filter((r) => r.status === "ok").length;
 
@@ -967,11 +973,7 @@ export class BlogService {
         posts: updatedPosts,
       };
 
-      await this.storage.put(
-        MANIFEST_KEY,
-        bytes(JSON.stringify(newManifest, null, 2)),
-        "application/json",
-      );
+      await this.saveManifest(manifest, newManifest);
 
       await setDbPostStatus(slug, "draft");
 
@@ -1001,11 +1003,7 @@ export class BlogService {
         posts: updatedPosts,
       };
 
-      await this.storage.put(
-        MANIFEST_KEY,
-        bytes(JSON.stringify(newManifest, null, 2)),
-        "application/json",
-      );
+      await this.saveManifest(manifest, newManifest);
 
       // Delete all objects under blog/posts/<slug>/
       const prefix = `blog/posts/${slug}/`;

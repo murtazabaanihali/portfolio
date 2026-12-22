@@ -2,17 +2,12 @@ import { sql, eq, and, desc, ilike, type SQL } from "drizzle-orm";
 
 import db from "@/lib/db";
 import {
-    projects,
     blogPosts,
-    type ProjectTag,
     type BlogPost,
     type BlogPostCategory,
 } from "@/lib/db/schema";
-import { withRedisCache } from "@/lib/cache";
 import { BLOG_PAGE_SIZE } from "@/lib/constants";
 import type { Post } from "@/lib/blog/contract";
-
-const DB_CACHE_TTL = 7 * 24 * 3600; // 7 days (high TTL)
 
 export function blogPostToPost(post: BlogPost): Post {
     return {
@@ -31,41 +26,6 @@ export function blogPostToPost(post: BlogPost): Post {
             alt: post.coverAlt,
         },
     };
-}
-
-export async function getProjectsDB(
-    pageNumber: number = 1,
-    tag?: ProjectTag,
-    limit: number = 12
-) {
-    const page = Math.max(1, pageNumber);
-    const cacheKey = `cache:db:projects:${page}:${tag || "all"}:${limit}`;
-
-    return withRedisCache(cacheKey, DB_CACHE_TTL, async () => {
-        return db.query.projects.findMany({
-            where: () =>
-                tag ? sql`${tag}::project_tag = ANY(${projects.projectTags})` : undefined,
-            orderBy: (f, { asc }) => asc(f.order),
-            limit: limit,
-            offset: (page - 1) * limit,
-        });
-    });
-}
-
-export type Project = Awaited<ReturnType<typeof getProjectsDB>>[number];
-
-export async function getProjectBySlugDB(slug: string) {
-    const cacheKey = `cache:db:project:${slug}`;
-
-    return withRedisCache(cacheKey, DB_CACHE_TTL, async () => {
-        return db.query.projects.findFirst({
-            where: (f, { eq }) => eq(f.slug, slug),
-            columns: {
-                projectTags: false,
-                createdAt: false,
-            },
-        });
-    });
 }
 
 export type BlogQueryParamsDB = {
@@ -114,35 +74,6 @@ export async function getBlogPostsDB(params: BlogQueryParamsDB = {}) {
         limit,
         hasMore,
     };
-}
-
-export async function getBlogPostBySlugDB(slug: string) {
-    const post = await db.query.blogPosts.findFirst({
-        where: and(eq(blogPosts.slug, slug), eq(blogPosts.status, "published")),
-    });
-    if (!post) return null;
-    return {
-        ...blogPostToPost(post),
-        contentKey: post.contentKey,
-        revision: post.revision,
-    };
-}
-
-export async function getRelatedBlogPostsDB(
-    slug: string,
-    category: BlogPostCategory,
-    limit: number = 3
-) {
-    const rows = await db.query.blogPosts.findMany({
-        where: and(
-            eq(blogPosts.status, "published"),
-            eq(blogPosts.category, category),
-            sql`${blogPosts.slug} != ${slug}`
-        ),
-        orderBy: [desc(blogPosts.publishedAt)],
-        limit,
-    });
-    return rows.map(blogPostToPost);
 }
 
 export async function getBlogPostsForSitemapDB() {

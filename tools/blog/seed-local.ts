@@ -9,6 +9,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { serializePost, type Post, type Entry } from "../../lib/blog/contract";
 import { hash } from "./images";
+import { derive } from "./derived";
+import { bytes } from "./storage";
 
 if (!process.argv.includes("--yes")) {
   throw new Error(
@@ -35,7 +37,7 @@ const meta: Post = {
 };
 
 const body =
-  "WORKER_SSR_ARTICLE_MARKER: This complete article body must appear without browser JavaScript.\n\n## First heading\n\nPlain Markdown and **strong text**.\n\n## Second heading\n\nA useful explanation.\n\n## Third heading\n\n| Feature | Status |\n| --- | --- |\n| HTML | Server rendered |\n\n## Fourth heading\n\nA final paragraph with enough content for a table of contents.";
+  "WORKER_RAW_ARTICLE_MARKER: This complete article body must appear in the raw Markdown endpoint.\n\n## First heading\n\nPlain Markdown and **strong text**.\n\n## Second heading\n\nA useful explanation.\n\n## Third heading\n\n| Feature | Status |\n| --- | --- |\n| HTML | Server rendered |\n\n## Fourth heading\n\nA final paragraph with enough content for a table of contents.";
 
 const contentKey = "blog/posts/local-preview-fixture/post.md";
 const raw = serializePost(meta, body);
@@ -62,6 +64,18 @@ const objects: Record<string, string> = {
   "blog/manifest.json": JSON.stringify({ version: 1, posts: [post] }),
 };
 
+await derive({
+  async get(key) {
+    return objects[key] ? { bytes: bytes(objects[key]), etag: hash(objects[key]) } : null;
+  },
+  async put(key, data) {
+    objects[key] = new TextDecoder().decode(data);
+  },
+  async remove(key) {
+    delete objects[key];
+  },
+}, [post]);
+
 const temp = await mkdtemp(join(tmpdir(), "blog-local-fixture-"));
 
 try {
@@ -75,7 +89,7 @@ try {
         "r2",
         "object",
         "put",
-        "portfolio-blog/" + key,
+        "portfolio/" + key,
         "--local",
         "--file",
         path,

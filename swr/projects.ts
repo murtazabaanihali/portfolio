@@ -1,26 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { getProjectBySlug, getProjects } from "@/actions";
 import type { ProjectTag } from "@/lib/db/schema";
-import { useAppSWR, useAppSWRInfinite } from "./index";
+import type { publicProjects } from "@/lib/projects";
+import { useAppSWR } from "./index";
 
-type Page = Awaited<ReturnType<typeof getProjects>>;
+function useCatalog() {
+    return useAppSWR("/projects.json", async (url): Promise<Awaited<ReturnType<typeof publicProjects>>> => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Could not load projects");
+        return response.json();
+    }, { revalidateIfStale: false, revalidateOnReconnect: false });
+}
 
 export function useProjects() {
-    const [tag, onTag] = useState<ProjectTag>();
-    const getKey = (index: number, previous: Page | null) =>
-        index && !previous?.more ? null : ["projects", index + 1, tag] as const;
-    const { data, error, isLoading, isValidating, size, setSize } =
-        useAppSWRInfinite<Page, typeof getKey>(getKey, ([, page, filter]) => getProjects(page, filter));
-    const more = data?.at(-1)?.more;
+    const [tag, setTag] = useState<ProjectTag>();
+    const [limit, setLimit] = useState(12);
+    const { data, error, isLoading, isValidating } = useCatalog();
+    const filtered = tag ? data?.filter(p => p.projectTags.includes(tag)) : data;
     return {
-        data: { projects: data?.flatMap(page => page.projects), more },
-        isLoading, isValidating, isLoadingMore: !!data && size > data.length && !error, error, tag, onTag,
-        loadMore: () => { if (more && !isValidating) void setSize(size => size + 1); },
+        data: { projects: filtered?.slice(0, limit), more: (filtered?.length ?? 0) > limit },
+        isLoading, isValidating, isLoadingMore: false, error, tag,
+        onTag: (value?: ProjectTag) => { setTag(value); setLimit(12); },
+        loadMore: () => setLimit(n => n + 12),
     };
 }
 
 export function useProjectDetails(slug: string) {
-    return useAppSWR(["project", slug] as const, ([, id]) => getProjectBySlug(id));
+    const result = useCatalog();
+    return { ...result, data: result.data?.find(p => p.slug === slug) };
 }

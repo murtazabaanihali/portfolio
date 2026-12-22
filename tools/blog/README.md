@@ -6,6 +6,24 @@ Designed specifically for AI and automated agents: zero TUI dependencies, zero r
 
 ---
 
+## Derived article data
+
+Publish, update, unpublish and delete refresh the affected public JSON, related
+posts, and `blog/{index.json,rss.xml,llms.txt}`. Never upload derived files by
+hand. After legacy migration or to repair a partial failure, validate then rebuild:
+
+```sh
+bun run blog derive --dry-run
+bun run blog derive --yes
+```
+
+This reads only published manifest entries. It does not rewrite source content,
+the manifest, or DB rows. `article.json` contains the body, metadata, reading
+time, TOC and related cards; `meta.json` supplies the Worker with SEO data and
+the source key. JSON has a short cache lifetime. The media origin must permit
+CORS GET/HEAD from the site and local browser origins. Rebuilding all articles
+takes the publishing lock; avoid concurrent edits.
+
 ## R2 Storage Structure
 
 All published posts and assets live in a clean, self-contained hierarchy in Cloudflare R2:
@@ -114,7 +132,7 @@ Outputs JSON list of all active posts in `blog/manifest.json`: title, slug, cate
 bun run blog unpublish my-post-slug --yes
 ```
 
-Removes the post from `blog/manifest.json` and marks it as draft in PostgreSQL. Files in R2 remain intact.
+Removes the post from `blog/manifest.json` and marks it as draft in PostgreSQL. Markdown and media remain intact; public article and metadata JSON are removed.
 
 ### Permanently Delete a Post
 
@@ -155,7 +173,7 @@ Ensure the following environment variables are set in your `.env` (loaded automa
 ```bash
 # Cloudflare R2 (S3-compatible API for publishing tool)
 CLOUDFLARE_R2_ENDPOINT="https://<account-id>.r2.cloudflarestorage.com"
-CLOUDFLARE_R2_BUCKET="portfolio-blog"
+CLOUDFLARE_R2_BUCKET="portfolio"
 CLOUDFLARE_R2_ACCESS_KEY_ID="..."
 CLOUDFLARE_R2_SECRET_ACCESS_KEY="..."
 

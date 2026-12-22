@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +8,7 @@ import type { Post } from "@/lib/blog/contract";
 export function FeaturedPost({ post }: { post: Post }) {
   return (
     <article className="group">
-      <Link href={`/blog/${post.slug}`} className="block">
+      <a href={`/blog/${post.slug}`} className="block">
         <Card className="overflow-hidden transition-colors hover:border-foreground/30">
           <div className="grid md:grid-cols-2">
             <div className="relative aspect-[16/10] bg-muted sm:aspect-[16/9] md:aspect-auto md:min-h-[300px]">
@@ -51,7 +50,7 @@ export function FeaturedPost({ post }: { post: Post }) {
             </div>
           </div>
         </Card>
-      </Link>
+      </a>
     </article>
   );
 }

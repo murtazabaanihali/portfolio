@@ -371,6 +371,23 @@ describe("BlogService publishing and management", () => {
       // Verify files in R2
       expect(await storage.get("blog/posts/bulk-post-1/post.md")).not.toBeNull();
       expect(await storage.get("blog/posts/bulk-post-2/post.md")).not.toBeNull();
+      const article = async () => JSON.parse(text((await storage.get("blog/posts/bulk-post-1/article.json"))!));
+      const payload = await article();
+      expect(payload.toc).toHaveLength(1);
+      expect(payload.minutes).toBeGreaterThan(0);
+      expect(payload.related.map((p: Post) => p.slug)).toEqual(["bulk-post-2"]);
+      const original = (await storage.get(MANIFEST_KEY))!.etag;
+      await storage.remove("blog/posts/bulk-post-1/article.json");
+      await service.backfill(true);
+      expect(await storage.get("blog/posts/bulk-post-1/article.json")).toBeNull();
+      await service.backfill(false);
+      expect(await article()).toEqual(payload);
+      expect((await storage.get(MANIFEST_KEY))!.etag).toBe(original);
+      await service.unpublish("bulk-post-2");
+      expect((await article()).related).toEqual([]);
+      expect(await storage.get("blog/posts/bulk-post-2/article.json")).toBeNull();
+      expect(await storage.get("blog/posts/bulk-post-2/meta.json")).toBeNull();
+      expect(text((await storage.get("blog/index.json"))!)).not.toContain("bulk-post-2");
     } finally {
       await rm(temp, { recursive: true });
     }
@@ -817,6 +834,8 @@ This is the original body markdown that must be preserved.
 
       expect(updateResult.success).toBe(true);
       expect(updateResult.title).toBe("Updated Brand New Title Here");
+      const json = await storage.get("blog/posts/test-update-post/article.json");
+      expect(JSON.parse(text(json!)).post.title).toBe(updateResult.title);
 
       // Verify manifest
       const manifest = await service.manifest();
