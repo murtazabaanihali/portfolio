@@ -4,6 +4,9 @@ import { xml } from "../lib/blog/public";
 const skel = (cls: string) =>
     `<div class="rounded-md bg-muted motion-safe:animate-pulse ${cls}"></div>`;
 
+const skelSoft = (cls: string) =>
+    `<div class="rounded-md bg-muted/70 motion-safe:animate-pulse ${cls}"></div>`;
+
 export function link(path: string, title: string, description: string) {
     return `<article class="py-4"><h2 class="font-serif text-xl"><a href="${xml(path)}">${xml(title)}</a></h2>
         <p class="text-muted-foreground">${xml(description)}</p></article>`;
@@ -16,49 +19,111 @@ export function blogSkeleton(
     links: string,
 ) {
     const showFeatured = !filtered && posts.page === 1 && posts.data.length > 0;
-    const rowCount = Math.min(
-        Math.max(posts.data.length - (showFeatured ? 1 : 0), 2),
-        4,
-    );
+    const remaining = Math.max(posts.data.length - (showFeatured ? 1 : 0), 0);
+    const rowCount = posts.data.length === 0 ? 0 : Math.min(remaining, 4);
     const navWidths = [
-        "w-12 md:w-10",
-        "w-20 md:w-24",
-        "w-28 md:w-32",
-        "w-24 md:w-28",
-        "w-20 md:w-24",
-        "w-16 md:w-20",
-        "w-28 md:w-36",
-        "w-32 md:w-40",
-        "w-20 md:w-24",
+        "w-5",
+        "w-20",
+        "w-28",
+        "w-24",
+        "w-20",
+        "w-14",
+        "w-32",
+        "w-40",
+        "w-20",
+        "w-20",
+        "w-36",
+        "w-36",
+        "w-36",
     ];
     const nav = navWidths
-        .map((w) => skel(`h-7 md:h-9 shrink-0 rounded-full md:rounded-md ${w}`))
+        .map((w, i) => {
+            const active = i === 0 && !filtered;
+            const rowCls = active ? "bg-secondary" : "";
+            const barCls = active
+                ? "bg-muted-foreground/40"
+                : "bg-muted/70";
+            return `<div class="flex h-7 shrink-0 items-center rounded-full px-3 md:h-9 md:w-full md:shrink md:rounded-md ${rowCls}">
+                <div class="h-3 rounded motion-safe:animate-pulse ${barCls} ${w}"></div>
+            </div>`;
+        })
         .join("");
+    const filterBar = filtered
+        ? `<div class="mb-4 flex h-6 items-center gap-2 sm:mb-6 sm:h-7" aria-hidden="true">
+            ${skelSoft("h-4 w-28")}
+            ${skelSoft("h-4 w-12")}
+        </div>`
+        : "";
     const featured = showFeatured
-        ? `<div class="rounded-lg border bg-card overflow-hidden">
+        ? `<div class="rounded-lg border bg-card shadow-sm overflow-hidden">
             <div class="grid md:grid-cols-2">
-                <div class="aspect-[16/10] sm:aspect-video md:aspect-auto md:min-h-[300px] bg-muted motion-safe:animate-pulse"></div>
+                <div class="aspect-[16/10] sm:aspect-[16/9] md:aspect-auto md:min-h-[300px] bg-muted motion-safe:animate-pulse"></div>
                 <div class="flex flex-col justify-center p-5 sm:p-7 md:p-10">
-                    ${skel("h-5 w-16 rounded-full")}
-                    ${skel("mt-2.5 h-3.5 w-32 sm:mt-3 sm:h-4")}
-                    ${skel("mt-3 h-7 w-4/5 sm:mt-4 sm:h-8")}
-                    ${skel("mt-2.5 h-3.5 w-full sm:mt-3 sm:h-4")}
-                    ${skel("mt-2 h-3.5 w-2/3 sm:h-4")}
+                    <div class="mb-2.5 h-[22px] w-14 rounded-full bg-secondary motion-safe:animate-pulse sm:mb-3"></div>
+                    <div class="flex h-4 items-center gap-2 sm:h-5">
+                        ${skelSoft("h-3 w-20 sm:h-3.5")}
+                        <span aria-hidden="true" class="size-0.5 rounded-full bg-muted-foreground/40"></span>
+                        ${skelSoft("h-3 w-20 sm:h-3.5")}
+                    </div>
+                    <div class="mt-2.5 space-y-2 sm:mt-3 sm:space-y-2.5">
+                        ${skel("h-5 w-11/12 sm:h-6 md:h-7")}
+                        ${skel("h-5 w-3/4 sm:h-6 md:h-7")}
+                        ${skel("hidden md:block md:h-7 md:w-3/5")}
+                    </div>
+                    <div class="mt-2.5 space-y-1.5 sm:mt-3 sm:space-y-2">
+                        ${skelSoft("h-3 w-full sm:h-3.5 md:h-4")}
+                        ${skelSoft("h-3 w-4/5 sm:h-3.5 md:h-4")}
+                        ${skelSoft("hidden sm:block sm:h-3.5 sm:w-3/5 md:h-4")}
+                    </div>
                 </div>
             </div>
         </div>`
         : "";
-    const rows = Array.from(
-        { length: rowCount },
-        () => `<li class="flex items-start gap-3.5 border-b border-border/60 pb-4 sm:gap-6 sm:pb-6 last:border-b-0">
-            ${skel("size-16 shrink-0 rounded-lg sm:size-24")}
-            <div class="w-full space-y-2">
-                ${skel("h-3 w-28")}
-                ${skel("h-5 w-3/4 sm:h-6")}
-                ${skel("h-3.5 w-full sm:h-4")}
+    const rowPresets = [
+        { meta: "w-32 sm:w-36", title: "w-11/12", desc2: "w-4/5" },
+        { meta: "w-24 sm:w-28", title: "w-4/5", desc2: "w-3/5" },
+        { meta: "w-28 sm:w-32", title: "w-5/6", desc2: "w-2/3" },
+        { meta: "w-20 sm:w-24", title: "w-3/4", desc2: "w-5/6" },
+    ];
+    const rows = Array.from({ length: rowCount }, (_, i) => {
+        const preset = rowPresets[i % rowPresets.length];
+        return `<li class="border-b border-border/60 py-4 last:border-b-0 sm:py-6">
+            <div class="flex items-start gap-3.5 sm:gap-6">
+                ${skel("size-16 shrink-0 rounded-lg sm:size-24")}
+                <div class="min-w-0 flex-1">
+                    <div class="flex h-4 items-center gap-2 sm:h-5">
+                        ${skelSoft(`h-3 sm:h-3.5 ${preset.meta}`)}
+                        <span aria-hidden="true" class="size-0.5 rounded-full bg-muted-foreground/40"></span>
+                        ${skelSoft("h-3 w-20 sm:h-3.5")}
+                    </div>
+                    <div class="mt-1 flex h-[22px] items-center sm:h-7">
+                        ${skel(`h-4 sm:h-5 ${preset.title}`)}
+                    </div>
+                    <div class="mt-1.5 space-y-1.5 sm:mt-2 sm:space-y-2">
+                        ${skelSoft("h-3 w-full sm:h-3.5")}
+                        ${skelSoft(`h-3 sm:h-3.5 ${preset.desc2}`)}
+                    </div>
+                </div>
             </div>
-        </li>`,
-    ).join("");
+        </li>`;
+    }).join("");
+    const listSection =
+        rowCount > 0
+            ? `<section aria-hidden="true" class="mt-8 sm:mt-10">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="flex h-4 items-center sm:h-5">
+                        ${skelSoft("h-3 w-24 sm:h-3.5 sm:w-28")}
+                    </div>
+                    <div class="h-px flex-1 bg-border"></div>
+                </div>
+                <ol>${rows}</ol>
+            </section>`
+            : posts.data.length === 0
+              ? `<div class="flex flex-col items-center py-20" aria-hidden="true">
+                    ${skel("h-5 w-44")}
+                    ${skelSoft("mt-3 h-3.5 w-64")}
+                </div>`
+              : "";
     return `<main class="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 sm:pb-24 sm:pt-28 md:px-8">
         <header class="pb-6 sm:pb-8">
             <h1 class="font-serif text-3xl font-bold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">Notes from building software.</h1>
@@ -67,19 +132,19 @@ export function blogSkeleton(
         <div class="mb-6 h-px w-full shrink-0 bg-border sm:mb-10" aria-hidden="true"></div>
         <div class="grid gap-6 sm:gap-8 md:gap-10 md:grid-cols-[260px_minmax(0,1fr)]">
             <aside class="w-full min-w-0" aria-hidden="true">
-                <div class="rounded-lg border bg-card min-w-0 p-3 md:sticky md:top-28">
-                    ${skel("mb-2 h-9 w-full")}
-                    <div class="-mx-3 flex gap-1.5 overflow-hidden px-3 pb-1 pt-0.5 md:mx-0 md:flex-col md:gap-1 md:px-0 md:pb-0 md:pt-0">${nav}</div>
+                <div class="rounded-lg border bg-card shadow-sm min-w-0 p-3 md:sticky md:top-28">
+                    <div class="mb-2 flex h-9 w-full items-center gap-2 rounded-md border border-input bg-background px-3">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-muted-foreground/50"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        ${skelSoft("h-3 w-24")}
+                    </div>
+                    <div class="-mx-3 flex gap-1.5 overflow-hidden px-3 pb-1 pt-0.5 md:mx-0 md:flex-col md:gap-0.5 md:px-0 md:pb-0 md:pt-0">${nav}</div>
                 </div>
             </aside>
-            <div role="status" aria-label="Loading articles" class="min-w-0 space-y-8 sm:space-y-10">
+            <div role="status" aria-label="Loading articles" class="min-w-0">
                 <span class="sr-only">Loading articles…</span>
+                ${filterBar}
                 ${featured}
-                <div class="flex items-center gap-3 sm:gap-4">
-                    ${skel("h-3.5 w-24 sm:h-4")}
-                    <div class="h-px flex-1 bg-muted motion-safe:animate-pulse"></div>
-                </div>
-                <ol class="space-y-4 sm:space-y-6">${rows}</ol>
+                ${listSection}
             </div>
         </div>
         <noscript>${links}</noscript>
