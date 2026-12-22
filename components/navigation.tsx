@@ -51,7 +51,9 @@ export function Navigation({ pathname }: { pathname: string }) {
                             <Button
                                 key={item.name}
                                 asChild
-                                variant={isActive(item.href) ? "secondary" : "ghost"}
+                                variant={
+                                    isActive(item.href) ? "secondary" : "ghost"
+                                }
                                 size="sm"
                                 onClick={onClick}
                             >
@@ -66,7 +68,11 @@ export function Navigation({ pathname }: { pathname: string }) {
                         <ThemeToggle />
                         <Sheet open={isOpen} onOpenChange={setIsOpen}>
                             <SheetTrigger asChild>
-                                <Button variant="ghost" size="icon" aria-label="Open menu">
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Open menu"
+                                >
                                     <Menu className="size-5" />
                                 </Button>
                             </SheetTrigger>
@@ -76,7 +82,11 @@ export function Navigation({ pathname }: { pathname: string }) {
                                         <Button
                                             key={item.name}
                                             asChild
-                                            variant={isActive(item.href) ? "secondary" : "ghost"}
+                                            variant={
+                                                isActive(item.href)
+                                                    ? "secondary"
+                                                    : "ghost"
+                                            }
                                             className="w-full justify-start text-base"
                                             onClick={() => {
                                                 onClick();

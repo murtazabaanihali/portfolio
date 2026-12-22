@@ -1,47 +1,32 @@
 {
-  "compilerOptions": {
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
-    "allowJs": true,
-    "target": "ES2022",
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "react-jsx",
-    "incremental": true,
-    "paths": {
-      "@/*": [
-        "./*"
-      ]
+    "compilerOptions": {
+        "lib": ["dom", "dom.iterable", "esnext"],
+        "allowJs": true,
+        "target": "ES2022",
+        "skipLibCheck": true,
+        "strict": true,
+        "noEmit": true,
+        "esModuleInterop": true,
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "jsx": "react-jsx",
+        "incremental": true,
+        "paths": {
+            "@/*": ["./*"]
+        },
+        "types": ["bun", "node", "vite/client"]
     },
-    "types": [
-      "bun",
-      "node",
-      "vite/client"
-    ]
-  },
-  "include": [
-    "app",
-    "components",
-    "lib",
-    "swr",
-    "types",
-    "*.ts",
-    "*.tsx",
-    "tools/prerender.tsx"
-  ],
-  "exclude": [
-    "node_modules",
-    "tools/blog",
-    "drizzle",
-    "worker.ts"
-  ]
+    "include": [
+        "app",
+        "components",
+        "lib",
+        "swr",
+        "types",
+        "*.ts",
+        "*.tsx",
+        "tools/prerender.tsx"
+    ],
+    "exclude": ["node_modules", "tools/blog", "drizzle", "worker.ts"]
 }

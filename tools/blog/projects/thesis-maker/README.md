@@ -6,9 +6,9 @@
 ## Shipped features
 
 - **Three document flows:**
-  - **Thesis** (30–150 pages, default 60): full chapter-by-chapter dissertation with PubMed literature synthesis, dataset analysis, publication figures, structured tables, and mandatory front matter.
-  - **Synopsis** (15–40 pages, default 20): forward-looking research protocol with study design, statistical analysis plan, and Institutional Ethics Committee (IEC) proforma; no dataset required.
-  - **Presentation** (20–60 slides, default 30): editable PowerPoint (`.pptx`) and matching PDF decks for medical topics or de-identified clinical cases, with selectable diagram density (`balanced`, `diagram-led`, `text-led`) and direct-to-R2 case document uploads (JPG, PNG, WebP, or PDF).
+    - **Thesis** (30–150 pages, default 60): full chapter-by-chapter dissertation with PubMed literature synthesis, dataset analysis, publication figures, structured tables, and mandatory front matter.
+    - **Synopsis** (15–40 pages, default 20): forward-looking research protocol with study design, statistical analysis plan, and Institutional Ethics Committee (IEC) proforma; no dataset required.
+    - **Presentation** (20–60 slides, default 30): editable PowerPoint (`.pptx`) and matching PDF decks for medical topics or de-identified clinical cases, with selectable diagram density (`balanced`, `diagram-led`, `text-led`) and direct-to-R2 case document uploads (JPG, PNG, WebP, or PDF).
 - **Literature & citations:** Searches PubMed for peer-reviewed biomedical literature (with Crossref and Semantic Scholar fallbacks), grounds claims in retrieved studies, and formats numbered Vancouver-style citations.
 - **University formatting:** Supports major Indian medical institutions (e.g. RGUHS, MUHS, AIIMS) with searchable university profiles controlling structure, certificates, declarations, and IEC proformas, plus a generic academic format fallback.
 - **Dataset analysis:** Accepts de-identified CSV/XLSX datasets (up to 25 MB, 500 rows, 80 columns) to compute descriptive and inferential statistics (p-values, Chi-square, t-tests, ANOVA, regression) and generate publication-grade charts (bar charts, box plots, ROC curves) and tables inside the results chapter. An optional synthetic-dataset mode exists for exploration/education and is explicitly labeled as not real patient evidence.

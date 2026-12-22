@@ -2,7 +2,12 @@ import useSWR from "swr";
 import { defaultApi, type Posts } from "@/lib/api";
 
 export type BlogPostsResult = Posts;
-type Filters = { page: number; category?: string; tag?: string; search?: string };
+type Filters = {
+    page: number;
+    category?: string;
+    tag?: string;
+    search?: string;
+};
 
 export function postsKey({ page, category, tag, search }: Filters) {
     const params = new URLSearchParams({ page: String(page) });

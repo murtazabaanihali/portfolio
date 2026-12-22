@@ -19,6 +19,7 @@ bun run blog publish ./path/to/post.md
 ```
 
 The publishing tool automatically:
+
 1. Validates strict GFM Markdown and YAML frontmatter.
 2. Validates image formats and magic bytes (PNG, WebP, JPEG).
 3. Automatically compresses cover and inline images using sharp before uploading to R2 (resizes to max width 1000px, quality 70, converted to WebP for optimal performance).
@@ -103,13 +104,13 @@ author: Murtaza Baanihali
 status: published
 category: engineering
 tags:
-  - architecture
-  - developer-experience
+    - architecture
+    - developer-experience
 publishedAt: null
 updatedAt: null
 cover:
-  src: "./cover.png"
-  alt: "Two-color risograph woodcut print of interlocking modular drawers on matte charcoal paper"
+    src: "./cover.png"
+    alt: "Two-color risograph woodcut print of interlocking modular drawers on matte charcoal paper"
 ---
 ```
 
@@ -120,23 +121,23 @@ cover:
 - **`author`**: Defaults to `"Murtaza Baanihali"`.
 - **`status`**: `"published"`.
 - **`category`**: Must match one of the configured categories:
-  - `engineering` — Architecture, implementation details, and maintainable software.
-  - `building-products` — From idea to useful product: scope, iteration, and shipping.
-  - `founder-notes` — Practical notes on decisions and trade-offs as a solo founder.
-  - `ai-agents` — AI models, practical uses, integrations, and agent workflows.
-  - `ai-news` — Model announcements, releases, and developments.
-  - `marketing-growth` — Audience building, positioning, distribution, and growth.
-  - `business-ecommerce` — Online business, economics, and real-world trade-offs.
-  - `technology` — Technology news, tools, trends, and impact.
-  - `perspectives` — Opinions, observations, and ideas across general topics.
-  - `developer-experience` — Tools, APIs, SDKs, and developer workflows.
-  - `cloud-performance` — Deploying, measuring, and operating reliable cloud systems.
-  - `design-accessibility` — Thoughtful interfaces and accessible web design.
+    - `engineering` — Architecture, implementation details, and maintainable software.
+    - `building-products` — From idea to useful product: scope, iteration, and shipping.
+    - `founder-notes` — Practical notes on decisions and trade-offs as a solo founder.
+    - `ai-agents` — AI models, practical uses, integrations, and agent workflows.
+    - `ai-news` — Model announcements, releases, and developments.
+    - `marketing-growth` — Audience building, positioning, distribution, and growth.
+    - `business-ecommerce` — Online business, economics, and real-world trade-offs.
+    - `technology` — Technology news, tools, trends, and impact.
+    - `perspectives` — Opinions, observations, and ideas across general topics.
+    - `developer-experience` — Tools, APIs, SDKs, and developer workflows.
+    - `cloud-performance` — Deploying, measuring, and operating reliable cloud systems.
+    - `design-accessibility` — Thoughtful interfaces and accessible web design.
 - **`tags`**: 1–12 lowercase hyphenated strings.
 - **`publishedAt` / `updatedAt`**: Set to `null` on new posts (assigned automatically at publish time) or retain existing ISO strings when editing.
 - **`cover`**:
-  - `src`: Relative path `./cover.png` (or `.jpg`, `.jpeg`, `.webp`), or an existing HTTPS / managed key.
-  - `alt`: 5–300 characters. Descriptive alt text representing the visual subject.
+    - `src`: Relative path `./cover.png` (or `.jpg`, `.jpeg`, `.webp`), or an existing HTTPS / managed key.
+    - `alt`: 5–300 characters. Descriptive alt text representing the visual subject.
 
 ### Inline Images
 
@@ -161,6 +162,7 @@ Every article must have an impressive, high-quality, professional cover image. C
 ### ⛔ What Is Strictly Forbidden (AI Slop, Bright Stickers & Sci-Fi Clichés)
 
 Do **NOT** generate or accept:
+
 - **No bright white / cream paper backgrounds**: Never use off-white cardstock, raw linen, ivory paper, or bright pastel grounds — they render like harsh white stickers pasted onto the blog's dark `#09090b` cards.
 - **No glowing neon / cyberpunk**: No neon blues, purples, Tron grids, floating digital particles, matrix green rain, or glowing wires.
 - **No sci-fi tropes**: No robot hands touching holograms, glowing cyborg brains in glass spheres, floating VR headsets, or laser circuits.
@@ -169,9 +171,10 @@ Do **NOT** generate or accept:
 
 ### Unified Cover Style: Obsidian Printshop (Dark Risograph & Linocut)
 
-Every cover uses **one cohesive dark-native publication aesthetic** inspired by *Stripe Press Dark Edition*, *Anthropic Research*, and *Criterion Collection* slipcases: a bold, tactile 2-color spot-ink woodcut/risograph emblem printed on deep matte charcoal-obsidian paper (`#111114`).
+Every cover uses **one cohesive dark-native publication aesthetic** inspired by _Stripe Press Dark Edition_, _Anthropic Research_, and _Criterion Collection_ slipcases: a bold, tactile 2-color spot-ink woodcut/risograph emblem printed on deep matte charcoal-obsidian paper (`#111114`).
 
 #### Mandatory Composition & Aspect Ratio Rules
+
 - **1:1 Center-Safe Emblem**: The blog listing (`PostRow`) crops covers to `1:1` (`64×64` / `96×96`), related posts use `3:2`, the featured card uses `~16:10`, and the article page shows the full `16:9`. Place **one strong, unmistakable graphic emblem inside the center 55% square** so it reads cleanly at `64px`, and keep the left and right edges as quiet, dark textured negative space.
 - **Zero Text / Lettering**: No titles, labels, badges, or fake typography anywhere in the artwork.
 
@@ -185,16 +188,17 @@ Dark-mode editorial book cover illustration, 2-color risograph and woodblock lin
 
 Keep the entire `/blog` feed visually unified by pairing warm bone-ivory (`#EDE8DD`) primary ink with **one muted mineral accent ink** based on the post's `category`:
 
-| Category | Accent Ink | Hex |
-| --- | --- | --- |
-| `engineering`, `developer-experience` | Slate Cobalt | `#5C82A8` |
-| `cloud-performance`, `technology` | Burnt Terracotta | `#D46542` |
-| `ai-agents`, `ai-news` | Warm Ochre | `#D19A4A` |
-| `building-products`, `design-accessibility` | Muted Vermilion | `#C85A3A` |
-| `founder-notes`, `perspectives` | Sage Olive | `#7B9A84` |
-| `marketing-growth`, `business-ecommerce` | Antique Copper | `#B87B4C` |
+| Category                                    | Accent Ink       | Hex       |
+| ------------------------------------------- | ---------------- | --------- |
+| `engineering`, `developer-experience`       | Slate Cobalt     | `#5C82A8` |
+| `cloud-performance`, `technology`           | Burnt Terracotta | `#D46542` |
+| `ai-agents`, `ai-news`                      | Warm Ochre       | `#D19A4A` |
+| `building-products`, `design-accessibility` | Muted Vermilion  | `#C85A3A` |
+| `founder-notes`, `perspectives`             | Sage Olive       | `#7B9A84` |
+| `marketing-growth`, `business-ecommerce`    | Antique Copper   | `#B87B4C` |
 
 #### Concrete Metaphor Examples
+
 - **API Pentesting / Security (`cloud-performance`)**: An intricate concentric mechanical vault dial probed by a single delicate caliper needle, printed in bone-ivory and burnt terracotta (`#D46542`) on matte charcoal-obsidian paper.
 - **Modular Publishing Pipeline (`engineering`)**: Precision interlocking archival filing drawers sliding open to reveal crisp folded folios, printed in bone-ivory and slate cobalt (`#5C82A8`) on matte charcoal-obsidian paper.
 - **Agent Orchestration (`ai-agents`)**: A weighted brass balance beam connecting two interlocking clockwork escapements, printed in bone-ivory and warm ochre (`#D19A4A`) on matte charcoal-obsidian paper.
@@ -207,6 +211,7 @@ Keep the entire `/blog` feed visually unified by pairing warm bone-ivory (`#EDE8
 **Preferred (fast, reliable, no watermarks):** Use the built-in `generate_image` tool (`gemini-3.1-flash-image`, `aspectRatio: "16:9"`, saved under `.pi/generated-images/`) when available. Clean up `.pi/generated-images/` after publishing.
 
 **Fallback (Pollinations.ai FLUX.1 Schnell):** Uses `POLLINATIONS_API_KEY` in `.env`. Because `gen.pollinations.ai` can stall or rate-limit on `POST /v1/images/generations`:
+
 - Keep the request body minimal for `black-forest-labs/flux.1-schnell`: pass only `{ model, prompt, size: "1024x576" }`. Do **not** pass `quality` or `output_format` (per the Pollinations OpenAPI spec, those belong to other models and can stall `flux.1-schnell`).
 - Generate covers **sequentially** (e.g. a `for...of` loop) rather than firing parallel `Promise.all` requests, and always set an explicit `timeout` on the `bash` tool.
 - Wrap `fetch` + `res.json()` in a `Promise.race` / `AbortController` timeout (e.g. 45s) and check `res.ok` so stalled requests fail fast.
@@ -219,25 +224,30 @@ Raw generated images from FLUX are `1024x576` (returned as JPEG in `data[0].b64_
 // Step 1: Fetch 1024x576 sequentially via FLUX.1 Schnell (keep payload minimal)
 const key = process.env.POLLINATIONS_API_KEY;
 const res = await fetch("https://gen.pollinations.ai/v1/images/generations", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${key}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    model: "black-forest-labs/flux.1-schnell",
-    prompt: promptText,
-    size: "1024x576",
-  }),
-  signal: AbortSignal.timeout(45_000),
+    method: "POST",
+    headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+        model: "black-forest-labs/flux.1-schnell",
+        prompt: promptText,
+        size: "1024x576",
+    }),
+    signal: AbortSignal.timeout(45_000),
 });
 
 if (!res.ok) {
-  throw new Error(`Image generation failed: ${res.status} ${await res.text()}`);
+    throw new Error(
+        `Image generation failed: ${res.status} ${await res.text()}`,
+    );
 }
 
 const data = await res.json();
-await Bun.write("./cover-raw.jpg", Buffer.from(data.data[0].b64_json, "base64"));
+await Bun.write(
+    "./cover-raw.jpg",
+    Buffer.from(data.data[0].b64_json, "base64"),
+);
 
 // Step 2: Crop to 896x504 (exact 16:9) in Node (avoids Bun libvips PNG/file-path hangs)
 // node -e 'require("sharp")("./cover-raw.jpg").extract({ left: 48, top: 24, width: 896, height: 504 }).png().toFile("./cover.png")'

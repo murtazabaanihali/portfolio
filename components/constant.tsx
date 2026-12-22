@@ -54,7 +54,12 @@ const ReplicateIcon = ({ ...props }: any) => {
 };
 
 export const GithubIcon = ({ className, ...props }: any) => {
-    return <GitHubDark className={cn(className, "[&>path]:fill-foreground")} {...props} />;
+    return (
+        <GitHubDark
+            className={cn(className, "[&>path]:fill-foreground")}
+            {...props}
+        />
+    );
 };
 
 export const SKILL_CATEGORIES = [
@@ -138,7 +143,11 @@ export const SKILL_CATEGORIES = [
         gradient: "from-indigo-500 to-purple-500",
         skills: [
             { name: "Docker", icon: Docker, url: "https://www.docker.com" },
-            { name: "Kubernetes", icon: Kubernetes, url: "https://kubernetes.io" },
+            {
+                name: "Kubernetes",
+                icon: Kubernetes,
+                url: "https://kubernetes.io",
+            },
             {
                 name: "CI/CD",
                 icon: Workflow,
@@ -147,7 +156,10 @@ export const SKILL_CATEGORIES = [
             {
                 name: "AWS",
                 icon: ({ className, ...props }: any) => (
-                    <AWS className={cn(className, "[&>path]:fill-current")} {...props} />
+                    <AWS
+                        className={cn(className, "[&>path]:fill-current")}
+                        {...props}
+                    />
                 ),
                 url: "https://aws.amazon.com",
             },
@@ -244,14 +256,23 @@ export const SOCIAL_LINKS = [
     },
     {
         icon: () => (
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1024" fill="#29B2FE"><path d="M610.19 128l70.312 98.625L1036.36 128M240.434 896L432.95 707.787 317.113 583.43M581.017 128l-102.885 92.687 173.067 6.454m-470.104-99.098l36.877 75.733 203.704 12.65m-131.585 304.31l150.476-280.643L3.64 216.383m303.964 322.08l142.128 152.671L606.49 537.517l48.624-286.236-191.01-9.81z"/></svg>
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 1040 1024"
+                fill="#29B2FE"
+            >
+                <path d="M610.19 128l70.312 98.625L1036.36 128M240.434 896L432.95 707.787 317.113 583.43M581.017 128l-102.885 92.687 173.067 6.454m-470.104-99.098l36.877 75.733 203.704 12.65m-131.585 304.31l150.476-280.643L3.64 216.383m303.964 322.08l142.128 152.671L606.49 537.517l48.624-286.236-191.01-9.81z" />
+            </svg>
         ),
         link: "https://www.freelancer.com/u/murtaza4491",
         title: "Freelancer",
     },
     {
         icon: ({ className, ...props }: any) => (
-            <XDark className={cn(className, "[&>path]:fill-foreground")} {...props} />
+            <XDark
+                className={cn(className, "[&>path]:fill-foreground")}
+                {...props}
+            />
         ),
         link: "https://x.com/murtazabanihali",
         title: "Twitter",

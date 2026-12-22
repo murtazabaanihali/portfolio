@@ -20,7 +20,9 @@ import type { Project, ProjectTag } from "@/lib/api";
 export default function Projects({ catalog }: { catalog: Project[] }) {
     const [tag, setTag] = useState<ProjectTag>();
     const [limit, setLimit] = useState(12);
-    const filtered = tag ? catalog.filter(p => p.projectTags.includes(tag)) : catalog;
+    const filtered = tag
+        ? catalog.filter((p) => p.projectTags.includes(tag))
+        : catalog;
     const onTag = (value?: ProjectTag) => {
         setTag(value);
         setLimit(12);
@@ -46,16 +48,20 @@ export default function Projects({ catalog }: { catalog: Project[] }) {
                         <Filter className="h-4 w-4" />
                         All Projects
                     </Button>
-                    {Object.entries(PROJECT_FILTER_MAP).map(([filterTag, label]) => (
-                        <Button
-                            key={filterTag}
-                            size="sm"
-                            variant={tag === filterTag ? "default" : "outline"}
-                            onClick={() => onTag(filterTag as ProjectTag)}
-                        >
-                            {label}
-                        </Button>
-                    ))}
+                    {Object.entries(PROJECT_FILTER_MAP).map(
+                        ([filterTag, label]) => (
+                            <Button
+                                key={filterTag}
+                                size="sm"
+                                variant={
+                                    tag === filterTag ? "default" : "outline"
+                                }
+                                onClick={() => onTag(filterTag as ProjectTag)}
+                            >
+                                {label}
+                            </Button>
+                        ),
+                    )}
                 </div>
             </div>
 
@@ -81,7 +87,10 @@ export default function Projects({ catalog }: { catalog: Project[] }) {
                                                 },
                                             );
                                         } catch (error) {
-                                            console.warn("Umami tracking error:", error);
+                                            console.warn(
+                                                "Umami tracking error:",
+                                                error,
+                                            );
                                         }
                                     }}
                                 >
@@ -117,9 +126,13 @@ export default function Projects({ catalog }: { catalog: Project[] }) {
                                                             {tech}
                                                         </Badge>
                                                     ))}
-                                                {project.techStack.length > 3 && (
+                                                {project.techStack.length >
+                                                    3 && (
                                                     <Badge variant="outline">
-                                                        +{project.techStack.length - 3} more
+                                                        +
+                                                        {project.techStack
+                                                            .length - 3}{" "}
+                                                        more
                                                     </Badge>
                                                 )}
                                             </div>
@@ -132,7 +145,7 @@ export default function Projects({ catalog }: { catalog: Project[] }) {
                             {filtered.length > limit && (
                                 <Button
                                     variant="secondary"
-                                    onClick={() => setLimit(n => n + 12)}
+                                    onClick={() => setLimit((n) => n + 12)}
                                 >
                                     Load more
                                 </Button>
@@ -140,11 +153,14 @@ export default function Projects({ catalog }: { catalog: Project[] }) {
                         </div>
                     </div>
                 ) : (
-                    <p role="status" className="mt-8 text-center text-muted-foreground">
+                    <p
+                        role="status"
+                        className="mt-8 text-center text-muted-foreground"
+                    >
                         No projects found.
                     </p>
                 )}
             </div>
         </div>
     );
-};
+}

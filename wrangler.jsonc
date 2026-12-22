@@ -1,14 +1,14 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "portfolio",
-  "main": "worker.ts",
-  "compatibility_date": "2026-10-10",
-  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
-  "assets": {
-    "directory": "build/site",
-    "binding": "ASSETS",
-    "html_handling": "drop-trailing-slash"
-  },
-  "r2_buckets": [{ "binding": "BLOG_CONTENT", "bucket_name": "portfolio" }],
-  "observability": { "enabled": true }
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "portfolio",
+    "main": "worker.ts",
+    "compatibility_date": "2026-10-10",
+    "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+    "assets": {
+        "directory": "build/site",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+    },
+    "r2_buckets": [{ "binding": "BLOG_CONTENT", "bucket_name": "portfolio" }],
+    "observability": { "enabled": true },
 }

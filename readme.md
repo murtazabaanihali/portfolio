@@ -56,21 +56,22 @@ Keep CLI credentials out of Workers and the public build environment.
    DATABASE_URL_DIRECT must identify the Dhem database; apply requires the target
    table/sequence owner. Do not persist the legacy credentials in deployment config.
 
-   ```sh
-   bun scripts/portfolio/migrate.ts status
-   # Pause project edits, blog publishing and other writes to both sides.
-   # Substitute the exact destination printed by status:
-   bun scripts/portfolio/migrate.ts apply --confirm=HOST:PORT/DB
-   bun scripts/portfolio/migrate.ts status
-   ```
+    ```sh
+    bun scripts/portfolio/migrate.ts status
+    # Pause project edits, blog publishing and other writes to both sides.
+    # Substitute the exact destination printed by status:
+    bun scripts/portfolio/migrate.ts apply --confirm=HOST:PORT/DB
+    bun scripts/portfolio/migrate.ts status
+    ```
 
-   Status is read-only. Apply preserves IDs, order, dates, project arrays and all
-   blog rows including drafts. Identical rows are skipped. Conflicts and target-only
-   rows block the copy. Both tables and sequence adjustments are verified/committed
-   together; source data is never modified. Check for IN SYNC before enabling the
-   new publisher. Remove the temporary source URL and keep the old DB for rollback.
-   This is a one-time copy, not a bidirectional sync: after cutover, new posts or
-   edits are expected to differ. R2 content stays in place.
+    Status is read-only. Apply preserves IDs, order, dates, project arrays and all
+    blog rows including drafts. Identical rows are skipped. Conflicts and target-only
+    rows block the copy. Both tables and sequence adjustments are verified/committed
+    together; source data is never modified. Check for IN SYNC before enabling the
+    new publisher. Remove the temporary source URL and keep the old DB for rollback.
+    This is a one-time copy, not a bidirectional sync: after cutover, new posts or
+    edits are expected to differ. R2 content stays in place.
+
 3. HTTPS Dhem subdomains are allowed by default. Verify shared RESEND_API_KEY and EMAIL_FROM. EMAIL_FROM must be a verified sender that also receives contact messages.
    Ensure the reverse proxy forwards the real client IP. No portfolio R2 credentials on Dhem.
 4. In the **local publishing** environment, point DATABASE_URL to Dhem with a

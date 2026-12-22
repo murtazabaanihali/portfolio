@@ -5,10 +5,13 @@
  */
 export function trackUmamiEvent(
     eventName: string,
-    eventData?: Record<string, any>
+    eventData?: Record<string, any>,
 ) {
     try {
-        if (typeof window !== "undefined" && typeof window.umami?.track === "function") {
+        if (
+            typeof window !== "undefined" &&
+            typeof window.umami?.track === "function"
+        ) {
             window.umami.track(eventName, eventData);
         }
     } catch (error) {

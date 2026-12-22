@@ -29,18 +29,30 @@ export default function ContactSection() {
 
         const form = e.currentTarget;
         try {
-            const response = await fetch((import.meta.env.VITE_API_URL || defaultApi) + "/contact", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(Object.fromEntries(new FormData(form))),
-            });
-            const sent = await response.json() as { data?: { sent: boolean }; error?: string };
+            const response = await fetch(
+                (import.meta.env.VITE_API_URL || defaultApi) + "/contact",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(
+                        Object.fromEntries(new FormData(form)),
+                    ),
+                },
+            );
+            const sent = (await response.json()) as {
+                data?: { sent: boolean };
+                error?: string;
+            };
             if (!response.ok || !sent.data?.sent) {
-                toast.error(sent.error || "Failed to send message. Please try again.");
+                toast.error(
+                    sent.error || "Failed to send message. Please try again.",
+                );
                 return;
             }
             trackUmamiEvent("contact-form-submitted");
-            toast.success("Thank you for your message. I'll get back to you soon!");
+            toast.success(
+                "Thank you for your message. I'll get back to you soon!",
+            );
             form.reset();
         } catch (error) {
             console.error("Error sending contact email:", error);
@@ -58,8 +70,8 @@ export default function ContactSection() {
                         Get In Touch
                     </h2>
                     <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-                        Ready to start your next project? Let&apos;s discuss how we
-                        can work together.
+                        Ready to start your next project? Let&apos;s discuss how
+                        we can work together.
                     </p>
                 </div>
 
@@ -68,12 +80,13 @@ export default function ContactSection() {
                         <CardHeader>
                             <CardTitle>Send me a message</CardTitle>
                             <CardDescription>
-                                Fill out the form below and I&apos;ll get back to
-                                you as soon as possible.
+                                Fill out the form below and I&apos;ll get back
+                                to you as soon as possible.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <form method="post"
+                            <form
+                                method="post"
                                 onSubmit={handleSubmit}
                                 className="space-y-4"
                             >
@@ -147,9 +160,14 @@ export default function ContactSection() {
                                         <Mail className="size-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-sm font-medium">Email</p>
+                                        <p className="text-sm font-medium">
+                                            Email
+                                        </p>
                                         <p className="text-sm text-muted-foreground truncate">
-                                            {process.env.NEXT_PUBLIC_CONTACT_EMAIL}
+                                            {
+                                                process.env
+                                                    .NEXT_PUBLIC_CONTACT_EMAIL
+                                            }
                                         </p>
                                     </div>
                                 </div>
@@ -158,7 +176,9 @@ export default function ContactSection() {
                                         <MapPin className="size-5" />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-sm font-medium">Location</p>
+                                        <p className="text-sm font-medium">
+                                            Location
+                                        </p>
                                         <p className="text-sm text-muted-foreground">
                                             India, Jammu & Kashmir
                                         </p>
@@ -196,8 +216,8 @@ export default function ContactSection() {
                             <CardContent>
                                 <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
                                     Whether you need a web application, mobile
-                                    app, or full-stack solution, I&apos;m here to
-                                    help bring your ideas to life with
+                                    app, or full-stack solution, I&apos;m here
+                                    to help bring your ideas to life with
                                     cutting-edge technology and best practices.
                                 </p>
                                 <ul className="space-y-2 text-sm text-muted-foreground">

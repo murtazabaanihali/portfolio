@@ -6,17 +6,17 @@ Keep one short brief per project at `tools/blog/projects/<project-slug>/README.m
 
 These briefs cover the nine entries on [dhem.io/projects](https://dhem.io/projects). Each links to its portfolio case study, the product or public repository where available, and the source used for implementation details.
 
-| Project | Brief focus |
-| --- | --- |
-| [Thesis Maker](thesis-maker/README.md) | Medical research, reproducible analysis, and university-formatted documents |
-| [iReplyy](ireplyy/README.md) | Social messaging automation, unified inbox, and webhook workers |
-| [Dhesend](dhesend/README.md) | Developer email API and the self-hosted delivery pipeline |
-| [DheGEN](dhegen/README.md) | AI chat, images, and creative media tools |
-| [Breathings](breathings-app/README.md) | Guided breathing, mindfulness audio, and Android playback |
-| [Professional Healthcare Resume Builder](healthcare-resume-builder/README.md) | Medical profile fields, writing assistance, and print templates |
-| [3D Portfolio](3d-portfolio/README.md) | WebGL-enhanced developer showcase |
-| [@baanihali/captcha](captcha/README.md) | React sliding puzzle and server-side verification |
-| [This Portfolio](this-portfolio/README.md) | Main portfolio, project catalog, and blog publishing |
+| Project                                                                       | Brief focus                                                                 |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Thesis Maker](thesis-maker/README.md)                                        | Medical research, reproducible analysis, and university-formatted documents |
+| [iReplyy](ireplyy/README.md)                                                  | Social messaging automation, unified inbox, and webhook workers             |
+| [Dhesend](dhesend/README.md)                                                  | Developer email API and the self-hosted delivery pipeline                   |
+| [DheGEN](dhegen/README.md)                                                    | AI chat, images, and creative media tools                                   |
+| [Breathings](breathings-app/README.md)                                        | Guided breathing, mindfulness audio, and Android playback                   |
+| [Professional Healthcare Resume Builder](healthcare-resume-builder/README.md) | Medical profile fields, writing assistance, and print templates             |
+| [3D Portfolio](3d-portfolio/README.md)                                        | WebGL-enhanced developer showcase                                           |
+| [@baanihali/captcha](captcha/README.md)                                       | React sliding puzzle and server-side verification                           |
+| [This Portfolio](this-portfolio/README.md)                                    | Main portfolio, project catalog, and blog publishing                        |
 
 ## Brief template
 

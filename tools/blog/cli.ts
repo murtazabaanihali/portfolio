@@ -2,10 +2,10 @@
 import { readFile, stat } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import {
-  BlogService,
-  findPostsInDir,
-  type BulkPublishItem,
-  type UpdatePostItem,
+    BlogService,
+    findPostsInDir,
+    type BulkPublishItem,
+    type UpdatePostItem,
 } from "./core";
 import { R2Storage, Conflict } from "./storage";
 import { migrateBlogs } from "./migrate";
@@ -80,263 +80,289 @@ Exit codes: 0 success; 1 failure; 2 invalid input; 3 state conflict; 4 missing a
 `;
 
 async function main() {
-  const args = parseArgs({
-    args: process.argv.slice(2),
-    allowPositionals: true,
-    strict: true,
-    options: {
-      yes: { type: "boolean" },
-      "dry-run": { type: "boolean" },
-      "prune-articles": { type: "boolean" },
-      cover: { type: "string" },
-      "cover-alt": { type: "string" },
-      title: { type: "string" },
-      desc: { type: "string" },
-      description: { type: "string" },
-      file: { type: "string" },
-      category: { type: "string" },
-      tags: { type: "string" },
-      author: { type: "string" },
-      batch: { type: "string" },
-      force: { type: "boolean" },
-      help: { type: "boolean" },
-      "no-compress": { type: "boolean" },
-      compress: { type: "boolean" },
-      quality: { type: "string" },
-      "max-width": { type: "string" },
-      out: { type: "string" },
-    },
-  });
-
-  const [command, ...ids] = args.positionals;
-  const options = args.values;
-
-  if (!command || options.help || command === "help") {
-    console.log(help);
-    return;
-  }
-
-  const requireYes = () => {
-    if (!options.yes) {
-      process.exitCode = 4;
-      throw new Error("Explicit --yes required for this operation");
-    }
-  };
-
-  const required = (index = 0, name = "argument") => {
-    if (!ids[index]) {
-      process.exitCode = 2;
-      throw new Error(`Missing ${name}`);
-    }
-    return ids[index];
-  };
-
-  if (command === "compress") {
-    const target = required(0, "file or directory to compress");
-    const compressSummary = await compressFileOrDir(target, {
-      outputPath: options.out,
-      quality: options.quality ? parseInt(options.quality, 10) : undefined,
-      maxWidth: options["max-width"] ? parseInt(options["max-width"], 10) : undefined,
+    const args = parseArgs({
+        args: process.argv.slice(2),
+        allowPositionals: true,
+        strict: true,
+        options: {
+            yes: { type: "boolean" },
+            "dry-run": { type: "boolean" },
+            "prune-articles": { type: "boolean" },
+            cover: { type: "string" },
+            "cover-alt": { type: "string" },
+            title: { type: "string" },
+            desc: { type: "string" },
+            description: { type: "string" },
+            file: { type: "string" },
+            category: { type: "string" },
+            tags: { type: "string" },
+            author: { type: "string" },
+            batch: { type: "string" },
+            force: { type: "boolean" },
+            help: { type: "boolean" },
+            "no-compress": { type: "boolean" },
+            compress: { type: "boolean" },
+            quality: { type: "string" },
+            "max-width": { type: "string" },
+            out: { type: "string" },
+        },
     });
-    console.log(JSON.stringify(compressSummary, null, 2));
-    return;
-  }
 
-  const storage = new R2Storage();
-  const service = new BlogService(storage);
-  let result: unknown;
+    const [command, ...ids] = args.positionals;
+    const options = args.values;
 
-  switch (command) {
-    case "publish-batch":
-    case "publish": {
-      let items: BulkPublishItem[] = [];
-      const publishOpts = {
-        compress: options["no-compress"] ? false : true,
-        maxWidth: options["max-width"] ? parseInt(options["max-width"], 10) : undefined,
-        quality: options.quality ? parseInt(options.quality, 10) : undefined,
-      };
+    if (!command || options.help || command === "help") {
+        console.log(help);
+        return;
+    }
 
-      if (options.batch || command === "publish-batch") {
-        const batchFile = options.batch || required(0, "batch json file");
-        const parsed = JSON.parse(await readFile(batchFile, "utf8"));
-        if (!Array.isArray(parsed)) {
-          throw new Error("Batch file must contain a JSON array");
+    const requireYes = () => {
+        if (!options.yes) {
+            process.exitCode = 4;
+            throw new Error("Explicit --yes required for this operation");
         }
-        items = parsed.map((item: any) =>
-          typeof item === "string"
-            ? { file: item }
-            : { file: item.file, cover: item.cover },
-        );
-      } else if (ids.length > 1) {
-        items = ids.map((file) => ({ file }));
-      } else if (ids.length === 1) {
-        const target = ids[0];
-        const targetStat = await stat(target).catch(() => null);
-        if (targetStat?.isDirectory()) {
-          const files = await findPostsInDir(target);
-          if (!files.length) {
-            throw new Error(
-              `No blog post markdown files found in directory: ${target}`,
+    };
+
+    const required = (index = 0, name = "argument") => {
+        if (!ids[index]) {
+            process.exitCode = 2;
+            throw new Error(`Missing ${name}`);
+        }
+        return ids[index];
+    };
+
+    if (command === "compress") {
+        const target = required(0, "file or directory to compress");
+        const compressSummary = await compressFileOrDir(target, {
+            outputPath: options.out,
+            quality: options.quality
+                ? parseInt(options.quality, 10)
+                : undefined,
+            maxWidth: options["max-width"]
+                ? parseInt(options["max-width"], 10)
+                : undefined,
+        });
+        console.log(JSON.stringify(compressSummary, null, 2));
+        return;
+    }
+
+    const storage = new R2Storage();
+    const service = new BlogService(storage);
+    let result: unknown;
+
+    switch (command) {
+        case "publish-batch":
+        case "publish": {
+            let items: BulkPublishItem[] = [];
+            const publishOpts = {
+                compress: options["no-compress"] ? false : true,
+                maxWidth: options["max-width"]
+                    ? parseInt(options["max-width"], 10)
+                    : undefined,
+                quality: options.quality
+                    ? parseInt(options.quality, 10)
+                    : undefined,
+            };
+
+            if (options.batch || command === "publish-batch") {
+                const batchFile =
+                    options.batch || required(0, "batch json file");
+                const parsed = JSON.parse(await readFile(batchFile, "utf8"));
+                if (!Array.isArray(parsed)) {
+                    throw new Error("Batch file must contain a JSON array");
+                }
+                items = parsed.map((item: any) =>
+                    typeof item === "string"
+                        ? { file: item }
+                        : { file: item.file, cover: item.cover },
+                );
+            } else if (ids.length > 1) {
+                items = ids.map((file) => ({ file }));
+            } else if (ids.length === 1) {
+                const target = ids[0];
+                const targetStat = await stat(target).catch(() => null);
+                if (targetStat?.isDirectory()) {
+                    const files = await findPostsInDir(target);
+                    if (!files.length) {
+                        throw new Error(
+                            `No blog post markdown files found in directory: ${target}`,
+                        );
+                    }
+                    items = files.map((file) => ({ file }));
+                } else {
+                    // Single file publish with optional --cover
+                    result = await service.publish(target, {
+                        coverPath: options.cover,
+                        ...publishOpts,
+                    });
+                    break;
+                }
+            } else {
+                throw new Error(
+                    "Missing post file, directory, or --batch to publish",
+                );
+            }
+
+            const bulkResult = await service.publishBulk(items, publishOpts);
+            result = bulkResult;
+            if (bulkResult.failed > 0) {
+                process.exitCode = 1;
+            }
+            break;
+        }
+
+        case "update-batch":
+        case "update": {
+            const updateOpts = {
+                compress: options["no-compress"] ? false : true,
+                maxWidth: options["max-width"]
+                    ? parseInt(options["max-width"], 10)
+                    : undefined,
+                quality: options.quality
+                    ? parseInt(options.quality, 10)
+                    : undefined,
+            };
+
+            if (options.batch || command === "update-batch") {
+                const batchFile =
+                    options.batch || required(0, "batch json file");
+                const parsed = JSON.parse(await readFile(batchFile, "utf8"));
+                if (!Array.isArray(parsed)) {
+                    throw new Error(
+                        "Batch file must contain a JSON array of updates",
+                    );
+                }
+                const items: UpdatePostItem[] = parsed.map((item: any) => ({
+                    slug: item.slug,
+                    title: item.title,
+                    description: item.description ?? item.desc,
+                    file: item.file,
+                    cover: item.cover,
+                    coverAlt: item.coverAlt ?? item["cover-alt"],
+                    category: item.category,
+                    tags: item.tags,
+                    author: item.author,
+                    compress: item.compress,
+                }));
+                const bulkResult = await service.updatePostBulk(
+                    items,
+                    updateOpts,
+                );
+                result = bulkResult;
+                if (bulkResult.failed > 0) {
+                    process.exitCode = 1;
+                }
+            } else {
+                const slug = required(0, "slug to update");
+                const singleUpdates: Omit<UpdatePostItem, "slug"> = {
+                    title: options.title,
+                    description: options.desc ?? options.description,
+                    file: options.file,
+                    cover: options.cover,
+                    coverAlt: options["cover-alt"],
+                    category: options.category,
+                    tags: options.tags,
+                    author: options.author,
+                };
+
+                const hasUpdates = Object.values(singleUpdates).some(
+                    (v) => v !== undefined,
+                );
+                if (!hasUpdates) {
+                    throw new Error(
+                        "At least one update field must be specified (--title, --desc/--description, --file, --cover, --cover-alt, --category, --tags, --author)",
+                    );
+                }
+
+                result = await service.updatePost(
+                    slug,
+                    singleUpdates,
+                    updateOpts,
+                );
+            }
+            break;
+        }
+
+        case "list": {
+            result = await service.list();
+            break;
+        }
+
+        case "unpublish": {
+            requireYes();
+            const slug = required(0, "post slug");
+            result = await service.unpublish(slug);
+            break;
+        }
+
+        case "delete": {
+            requireYes();
+            const slug = required(0, "post slug");
+            result = await service.deletePost(slug);
+            break;
+        }
+
+        case "derive": {
+            if (!options["dry-run"]) requireYes();
+            result = await service.backfill(
+                Boolean(options["dry-run"]),
+                options["prune-articles"],
             );
-          }
-          items = files.map((file) => ({ file }));
-        } else {
-          // Single file publish with optional --cover
-          result = await service.publish(target, {
-            coverPath: options.cover,
-            ...publishOpts,
-          });
-          break;
-        }
-      } else {
-        throw new Error(
-          "Missing post file, directory, or --batch to publish",
-        );
-      }
-
-      const bulkResult = await service.publishBulk(items, publishOpts);
-      result = bulkResult;
-      if (bulkResult.failed > 0) {
-        process.exitCode = 1;
-      }
-      break;
-    }
-
-    case "update-batch":
-    case "update": {
-      const updateOpts = {
-        compress: options["no-compress"] ? false : true,
-        maxWidth: options["max-width"]
-          ? parseInt(options["max-width"], 10)
-          : undefined,
-        quality: options.quality ? parseInt(options.quality, 10) : undefined,
-      };
-
-      if (options.batch || command === "update-batch") {
-        const batchFile = options.batch || required(0, "batch json file");
-        const parsed = JSON.parse(await readFile(batchFile, "utf8"));
-        if (!Array.isArray(parsed)) {
-          throw new Error("Batch file must contain a JSON array of updates");
-        }
-        const items: UpdatePostItem[] = parsed.map((item: any) => ({
-          slug: item.slug,
-          title: item.title,
-          description: item.description ?? item.desc,
-          file: item.file,
-          cover: item.cover,
-          coverAlt: item.coverAlt ?? item["cover-alt"],
-          category: item.category,
-          tags: item.tags,
-          author: item.author,
-          compress: item.compress,
-        }));
-        const bulkResult = await service.updatePostBulk(items, updateOpts);
-        result = bulkResult;
-        if (bulkResult.failed > 0) {
-          process.exitCode = 1;
-        }
-      } else {
-        const slug = required(0, "slug to update");
-        const singleUpdates: Omit<UpdatePostItem, "slug"> = {
-          title: options.title,
-          description: options.desc ?? options.description,
-          file: options.file,
-          cover: options.cover,
-          coverAlt: options["cover-alt"],
-          category: options.category,
-          tags: options.tags,
-          author: options.author,
-        };
-
-        const hasUpdates = Object.values(singleUpdates).some(
-          (v) => v !== undefined,
-        );
-        if (!hasUpdates) {
-          throw new Error(
-            "At least one update field must be specified (--title, --desc/--description, --file, --cover, --cover-alt, --category, --tags, --author)",
-          );
+            break;
         }
 
-        result = await service.updatePost(slug, singleUpdates, updateOpts);
-      }
-      break;
+        case "migrate": {
+            result = await migrateBlogs(storage, {
+                yes: options.yes,
+                dryRun: options["dry-run"],
+            });
+            break;
+        }
+
+        case "init": {
+            requireYes();
+            result = await service.initialize();
+            break;
+        }
+
+        case "lock-status": {
+            result = await service.lockStatus();
+            break;
+        }
+
+        case "unlock": {
+            requireYes();
+            const owner = ids[0];
+            await service.releaseLock(owner, Boolean(options.force));
+            result = { success: true, unlocked: true };
+            break;
+        }
+
+        default: {
+            process.exitCode = 2;
+            throw new Error(
+                `Unknown command "${command}". Use --help for usage.`,
+            );
+        }
     }
 
-    case "list": {
-      result = await service.list();
-      break;
-    }
-
-    case "unpublish": {
-      requireYes();
-      const slug = required(0, "post slug");
-      result = await service.unpublish(slug);
-      break;
-    }
-
-    case "delete": {
-      requireYes();
-      const slug = required(0, "post slug");
-      result = await service.deletePost(slug);
-      break;
-    }
-
-    case "derive": {
-      if (!options["dry-run"]) requireYes();
-      result = await service.backfill(Boolean(options["dry-run"]), options["prune-articles"]);
-      break;
-    }
-
-    case "migrate": {
-      result = await migrateBlogs(storage, {
-        yes: options.yes,
-        dryRun: options["dry-run"],
-      });
-      break;
-    }
-
-    case "init": {
-      requireYes();
-      result = await service.initialize();
-      break;
-    }
-
-    case "lock-status": {
-      result = await service.lockStatus();
-      break;
-    }
-
-    case "unlock": {
-      requireYes();
-      const owner = ids[0];
-      await service.releaseLock(owner, Boolean(options.force));
-      result = { success: true, unlocked: true };
-      break;
-    }
-
-    default: {
-      process.exitCode = 2;
-      throw new Error(`Unknown command "${command}". Use --help for usage.`);
-    }
-  }
-
-  console.log(JSON.stringify(result, null, 2));
+    console.log(JSON.stringify(result, null, 2));
 }
 
 main().catch((error) => {
-  if (error instanceof Conflict) {
-    process.exitCode = 3;
-  } else if (!process.exitCode) {
-    process.exitCode =
-      error?.name === "ZodError" ||
-      error?.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION"
-        ? 2
-        : 1;
-  }
-  console.error(
-    JSON.stringify({
-      error: error instanceof Error ? error.message : String(error),
-      exitCode: process.exitCode,
-    }),
-  );
+    if (error instanceof Conflict) {
+        process.exitCode = 3;
+    } else if (!process.exitCode) {
+        process.exitCode =
+            error?.name === "ZodError" ||
+            error?.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION"
+                ? 2
+                : 1;
+    }
+    console.error(
+        JSON.stringify({
+            error: error instanceof Error ? error.message : String(error),
+            exitCode: process.exitCode,
+        }),
+    );
 });

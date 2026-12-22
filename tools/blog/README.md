@@ -73,12 +73,14 @@ bun run blog publish --batch ./batch.json
 ```
 
 When publishing in bulk:
+
 - All posts are validated first.
 - The publishing lock is acquired **once** for the entire batch.
 - Assets are uploaded in parallel and `blog/manifest.json` is updated atomically.
 - Returns a comprehensive result breakdown (`{ total, published, failed, results }`).
 
 The tool:
+
 1. Validates strict GFM Markdown and YAML frontmatter.
 2. Checks raster image format signatures (PNG, WebP, JPEG).
 3. Automatically compresses cover and inline images via sharp (responsive width cap of 1000px, quality 70, WebP conversion) before uploading to R2.
@@ -114,11 +116,20 @@ bun run blog update-batch ./update-batch.json
 ```
 
 Batch JSON format:
+
 ```json
 [
-  { "slug": "my-post-1", "title": "Updated Title", "desc": "New description" },
-  { "slug": "my-post-2", "cover": "./new-cover.png", "coverAlt": "New cover alt text" },
-  { "slug": "my-post-3", "file": "./revised-article.md" }
+    {
+        "slug": "my-post-1",
+        "title": "Updated Title",
+        "desc": "New description"
+    },
+    {
+        "slug": "my-post-2",
+        "cover": "./new-cover.png",
+        "coverAlt": "New cover alt text"
+    },
+    { "slug": "my-post-3", "file": "./revised-article.md" }
 ]
 ```
 

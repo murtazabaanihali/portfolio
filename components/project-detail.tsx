@@ -14,7 +14,12 @@ export default function ProjectDetail({ project }: { project: Project }) {
     return (
         <div className="container mx-auto px-4 max-w-4xl">
             <div className="mt-12">
-                <Button asChild variant="ghost" size="sm" className="mb-4 -ml-3">
+                <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="mb-4 -ml-3"
+                >
                     <a href="/projects">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Projects
@@ -32,7 +37,11 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
             <div className="mb-12">
                 <ImageCarousel
-                    images={project.images.length ? project.images : [project.mainImage]}
+                    images={
+                        project.images.length
+                            ? project.images
+                            : [project.mainImage]
+                    }
                     title={project.title}
                 />
             </div>
@@ -47,7 +56,10 @@ export default function ProjectDetail({ project }: { project: Project }) {
                             <div className="text-base sm:text-lg leading-relaxed space-y-4">
                                 <div
                                     dangerouslySetInnerHTML={{
-                                        __html: DOMPurify.sanitize(project.description, { USE_PROFILES: { html: true } }),
+                                        __html: DOMPurify.sanitize(
+                                            project.description,
+                                            { USE_PROFILES: { html: true } },
+                                        ),
                                     }}
                                 />
                             </div>
@@ -63,10 +75,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
                         <CardContent>
                             <div className="flex flex-wrap gap-2">
                                 {project.techStack.map((tech) => (
-                                    <Badge
-                                        key={tech}
-                                        variant="secondary"
-                                    >
+                                    <Badge key={tech} variant="secondary">
                                         {tech}
                                     </Badge>
                                 ))}

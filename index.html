@@ -1,26 +1,35 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="/favicon.ico">
-    <link rel="alternate" type="application/rss+xml" title="Murtaza Baanihali — Blog" href="/blog/rss.xml">
-    <script>
-        (() => {
-            let theme;
-            try { theme = localStorage.getItem("theme"); } catch {}
-            if (theme !== "light" && theme !== "dark") {
-                theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-            }
-            document.documentElement.classList.add(theme);
-            document.documentElement.style.colorScheme = theme;
-        })();
-    </script>
-    <script type="module" src="/app/client.tsx"></script>
-</head>
-<body class="font-sans">
-    <div id="navigation"></div>
-    <div id="content"></div>
-    <div id="footer"></div>
-</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href="/favicon.ico" />
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="Murtaza Baanihali — Blog"
+            href="/blog/rss.xml"
+        />
+        <script>
+            (() => {
+                let theme;
+                try {
+                    theme = localStorage.getItem("theme");
+                } catch {}
+                if (theme !== "light" && theme !== "dark") {
+                    theme = matchMedia("(prefers-color-scheme: dark)").matches
+                        ? "dark"
+                        : "light";
+                }
+                document.documentElement.classList.add(theme);
+                document.documentElement.style.colorScheme = theme;
+            })();
+        </script>
+        <script type="module" src="/app/client.tsx"></script>
+    </head>
+    <body class="font-sans">
+        <div id="navigation"></div>
+        <div id="content"></div>
+        <div id="footer"></div>
+    </body>
 </html>

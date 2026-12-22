@@ -14,4 +14,4 @@ export default function HomePage() {
             <Toaster richColors />
         </main>
     );
-};
+}

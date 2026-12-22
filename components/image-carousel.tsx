@@ -26,7 +26,9 @@ export function ImageCarousel({ images, title }: ImageCarouselProps) {
     if (images.length === 0) {
         return (
             <Card className="aspect-video bg-muted flex items-center justify-center">
-                <p className="text-muted-foreground text-sm">No images available</p>
+                <p className="text-muted-foreground text-sm">
+                    No images available
+                </p>
             </Card>
         );
     }
@@ -77,7 +79,7 @@ export function ImageCarousel({ images, title }: ImageCarouselProps) {
                                 "relative aspect-square max-w-24 flex-1 overflow-hidden rounded-md border transition-all",
                                 index === currentIndex
                                     ? "border-primary ring-2 ring-ring/30"
-                                    : "border-border opacity-70 hover:opacity-100"
+                                    : "border-border opacity-70 hover:opacity-100",
                             )}
                         >
                             <img

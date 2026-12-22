@@ -8,7 +8,8 @@ export default function Custom404() {
                 Page not found
             </h1>
             <p className="mt-4 text-base text-muted-foreground max-w-md">
-                Sorry, we couldn&apos;t find the page you&apos;re looking for. It may have been moved or doesn&apos;t exist.
+                Sorry, we couldn&apos;t find the page you&apos;re looking for.
+                It may have been moved or doesn&apos;t exist.
             </p>
             <Button asChild className="mt-8">
                 <a href="/">Back to Home</a>

@@ -9,7 +9,13 @@ interface Metadata {
     article?: Post;
 }
 
-export function metadata({ title, description, url, image, article }: Metadata) {
+export function metadata({
+    title,
+    description,
+    url,
+    image,
+    article,
+}: Metadata) {
     const name = xml(title + " | Murtaza Baanihali");
     const canonical = xml(url);
     const summary = xml(description);
@@ -25,10 +31,14 @@ export function metadata({ title, description, url, image, article }: Metadata) 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@murtazabaanihali">
 ${image ? `<meta property="og:image" content="${xml(image)}">` : ""}
-${article ? `<link rel="alternate" type="text/markdown" href="${canonical}/raw.md">
+${
+    article
+        ? `<link rel="alternate" type="text/markdown" href="${canonical}/raw.md">
 <meta property="og:image:alt" content="${xml(article.cover.alt)}">
 <meta name="author" content="${xml(article.author)}">
 <meta property="article:published_time" content="${xml(article.publishedAt!)}">
 <meta property="article:modified_time" content="${xml(article.updatedAt!)}">
-<meta property="article:section" content="${xml(article.category)}">` : ""}`;
+<meta property="article:section" content="${xml(article.category)}">`
+        : ""
+}`;
 }

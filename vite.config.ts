@@ -4,17 +4,26 @@ import { fileURLToPath } from "node:url";
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "NEXT_PUBLIC_");
     return {
-        resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
+        resolve: {
+            alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },
+        },
         define: {
-            "process.env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN": JSON.stringify(env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN),
-            "process.env.NEXT_PUBLIC_CONTACT_EMAIL": JSON.stringify(env.NEXT_PUBLIC_CONTACT_EMAIL || ""),
-            "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(env.NEXT_PUBLIC_APP_URL || "https://dev.dhem.io"),
+            "process.env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN": JSON.stringify(
+                env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN,
+            ),
+            "process.env.NEXT_PUBLIC_CONTACT_EMAIL": JSON.stringify(
+                env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+            ),
+            "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(
+                env.NEXT_PUBLIC_APP_URL || "https://dev.dhem.io",
+            ),
         },
         build: {
             outDir: "build/site",
             rolldownOptions: {
                 onwarn(warning, warn) {
-                    if (warning.code !== "MODULE_LEVEL_DIRECTIVE") warn(warning);
+                    if (warning.code !== "MODULE_LEVEL_DIRECTIVE")
+                        warn(warning);
                 },
             },
         },

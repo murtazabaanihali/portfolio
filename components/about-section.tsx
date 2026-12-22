@@ -14,7 +14,8 @@ export function AboutSection() {
                         About Me
                     </h2>
                     <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-                        I love building digital experiences that truly help people.
+                        I love building digital experiences that truly help
+                        people.
                     </p>
                 </div>
 
@@ -24,7 +25,9 @@ export function AboutSection() {
                             <CardContent className="flex flex-col items-center justify-center gap-4 p-8 text-center">
                                 <Avatar className="size-48 sm:size-56 md:size-64">
                                     <AvatarImage
-                                        src={getImageFullURL("profile-pic.jpeg")}
+                                        src={getImageFullURL(
+                                            "profile-pic.jpeg",
+                                        )}
                                         alt="Murtaza Baanihali"
                                     />
                                     <AvatarFallback className="text-4xl font-bold">
@@ -48,7 +51,9 @@ export function AboutSection() {
                                     <CardContent className="flex flex-col items-center justify-center gap-3 p-6 text-center">
                                         <Avatar className="size-40 sm:size-48">
                                             <AvatarImage
-                                                src={getImageFullURL("profile-pic.jpeg")}
+                                                src={getImageFullURL(
+                                                    "profile-pic.jpeg",
+                                                )}
                                                 alt="Murtaza Baanihali"
                                             />
                                             <AvatarFallback className="text-3xl font-bold">
@@ -63,46 +68,64 @@ export function AboutSection() {
                             </div>
                             <div className="space-y-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
                                 <p className="text-foreground">
-                                    I&apos;m Murtaza, a full‑stack developer who turns ideas into shipped
-                                    products. I build for web and mobile with a focus on
-                                    performance, accessibility, and a clean user experience.
+                                    I&apos;m Murtaza, a full‑stack developer who
+                                    turns ideas into shipped products. I build
+                                    for web and mobile with a focus on
+                                    performance, accessibility, and a clean user
+                                    experience.
                                 </p>
                                 <p>
-                                    I work end‑to‑end—scoping, UX, code, testing, and launch. I
-                                    prefer pragmatic choices, thoughtful defaults, and clear,
-                                    maintainable code. If you&apos;re exploring a new idea or growing an
-                                    existing product, I can help.
+                                    I work end‑to‑end—scoping, UX, code,
+                                    testing, and launch. I prefer pragmatic
+                                    choices, thoughtful defaults, and clear,
+                                    maintainable code. If you&apos;re exploring
+                                    a new idea or growing an existing product, I
+                                    can help.
                                 </p>
                                 <p className="[&>a]:font-medium [&>a]:text-foreground [&>a]:underline [&>a]:underline-offset-4">
                                     I am also founder of{" "}
-                                    <a target="_blank" rel="noopener noreferrer" href="https://thesis.dhem.io/">
+                                    <a
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://thesis.dhem.io/"
+                                    >
                                         Thesis Maker
                                     </a>
                                     ,{" "}
-                                    <a target="_blank" rel="noopener noreferrer" href="https://ireplyy.dhem.io/">
+                                    <a
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://ireplyy.dhem.io/"
+                                    >
                                         iReplyy
                                     </a>
                                     ,{" "}
-                                    <a target="_blank" rel="noopener noreferrer" href="https://dhesend.vercel.app/">
+                                    <a
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://dhesend.vercel.app/"
+                                    >
                                         Dhesend
                                     </a>
                                     ,{" "}
-                                    <a target="_blank" rel="noopener noreferrer" href="https://dhegen.dhem.io/">
+                                    <a
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        href="https://dhegen.dhem.io/"
+                                    >
                                         DheGEN
                                     </a>{" "}
-                                    , and many other projects — each built to solve real problems
-                                    I&apos;ve seen. It&apos;s rewarding to ship tools that people actually
-                                    use.
+                                    , and many other projects — each built to
+                                    solve real problems I&apos;ve seen.
+                                    It&apos;s rewarding to ship tools that
+                                    people actually use.
                                 </p>
                             </div>
                         </div>
 
                         <div className="flex flex-wrap gap-2 pt-2">
                             {ABOUT_SECTION_BADGES.map((badge, index) => (
-                                <Badge
-                                    key={index}
-                                    variant="secondary"
-                                >
+                                <Badge key={index} variant="secondary">
                                     {badge}
                                 </Badge>
                             ))}
@@ -116,8 +139,8 @@ export function AboutSection() {
                             Technologies I Work With
                         </h3>
                         <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-                            Here are the modern technologies and tools I use to build great
-                            applications.
+                            Here are the modern technologies and tools I use to
+                            build great applications.
                         </p>
                     </div>
                     <SkillsGrid />

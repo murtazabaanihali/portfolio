@@ -36,7 +36,8 @@ export function SkillsGrid() {
                                                 <skill.icon
                                                     className={cn(
                                                         "size-6",
-                                                        "className" in skill && skill.className
+                                                        "className" in skill &&
+                                                            skill.className,
                                                     )}
                                                 />
                                             </div>
@@ -53,8 +54,10 @@ export function SkillsGrid() {
             </div>
             <p className="mt-16 text-center text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
                 These represent only the{" "}
-                <span className="font-semibold text-foreground">tip of the iceberg</span> — a
-                glimpse into the diverse technologies I have mastered and
+                <span className="font-semibold text-foreground">
+                    tip of the iceberg
+                </span>{" "}
+                — a glimpse into the diverse technologies I have mastered and
                 applied throughout my development career.
             </p>
         </div>

@@ -7,14 +7,14 @@ author: Murtaza Baanihali
 status: published
 category: engineering
 tags:
-  - architecture
-  - developer-experience
-  - cloud-performance
+    - architecture
+    - developer-experience
+    - cloud-performance
 publishedAt: null
 updatedAt: null
 cover:
-  src: "./cover.png"
-  alt: "Two-color risograph woodcut print of interlocking modular drawers on matte charcoal paper"
+    src: "./cover.png"
+    alt: "Two-color risograph woodcut print of interlocking modular drawers on matte charcoal paper"
 ---
 
 When building content platforms, the cleanest architecture is often the simplest: ordinary Markdown files, structured object storage, and a single active manifest.
@@ -40,15 +40,17 @@ Every asset belonging to the post is colocated, traceable, and easy to inspect.
 
 When an article is published, the pipeline validates frontmatter, ensures image formats (PNG, WebP, JPEG), rewrites relative image paths to CDN URLs, and atomically updates the root manifest.
 
-| Component | Responsibility | Format |
-| --- | --- | --- |
-| Manifest | Global list of published posts | JSON |
-| Post Markdown | Content body + metadata | GFM + YAML |
-| Cover Asset | Editorial illustration | PNG / WebP |
+| Component     | Responsibility                 | Format     |
+| ------------- | ------------------------------ | ---------- |
+| Manifest      | Global list of published posts | JSON       |
+| Post Markdown | Content body + metadata        | GFM + YAML |
+| Cover Asset   | Editorial illustration         | PNG / WebP |
 
 ```ts
 // Direct, single-step publishing
-await service.publish("./my-post/post.md", { coverPath: "./my-post/cover.png" });
+await service.publish("./my-post/post.md", {
+    coverPath: "./my-post/cover.png",
+});
 ```
 
 ## Clean Visuals Over AI Slop

@@ -21,7 +21,10 @@ export function Footer() {
                         </p>
                     </div>
 
-                    <nav className="flex flex-col gap-1.5" aria-label="Footer Menu">
+                    <nav
+                        className="flex flex-col gap-1.5"
+                        aria-label="Footer Menu"
+                    >
                         <span className="text-xs uppercase text-muted-foreground font-semibold mb-1 tracking-wider">
                             Menu
                         </span>
@@ -85,7 +88,8 @@ export function Footer() {
 
                 <div className="flex flex-col sm:flex-row justify-between items-center gap-2 text-muted-foreground text-xs">
                     <span>
-                        &copy; {new Date().getFullYear()} Murtaza Baanihali. All rights reserved.
+                        &copy; {new Date().getFullYear()} Murtaza Baanihali. All
+                        rights reserved.
                     </span>
                     <span className="flex items-center gap-1">
                         Made with{" "}
