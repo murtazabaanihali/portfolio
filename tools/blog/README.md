@@ -8,17 +8,19 @@ Designed specifically for AI and automated agents: zero TUI dependencies, zero r
 
 ## Derived article data
 
-Publish, update, unpublish and delete refresh the affected article HTML, metadata, related
-posts, and `blog/{index.json,rss.xml,llms.txt,sitemap.xml}`. Never upload derived files by
-hand. After legacy migration or to repair a partial failure, validate then rebuild:
+Publish, update, unpublish and delete refresh the affected article metadata, related
+posts, and `blog/{index.json,rss.xml,llms.txt,sitemap.xml}`. Article HTML is rendered at
+the edge by the Worker from `meta.json` and `post.md` (no stored `article.html`). Never
+upload derived files by hand. After legacy migration or to repair a partial failure,
+validate then rebuild:
 
 ```sh
 bun run blog derive --dry-run
 bun run blog derive --yes
 ```
 
-Dry run validates and renders without writing. With --yes the tool takes the publishing
-lock, rebuilds article.html and meta.json for every published post, regenerates feeds,
+Dry run validates without writing. With --yes the tool takes the publishing
+lock, rebuilds meta.json for every published post, regenerates feeds,
 and reconciles portfolio.blog_posts if DATABASE_URL is set. Rows absent from the
 manifest become drafts. It does not rewrite Markdown or the manifest. Verify the
 bucket and DB target before running. Use --prune-articles only to remove old article.json.
@@ -36,8 +38,7 @@ blog/
 └── posts/
     ├── scaling-sqlite/
     │   ├── post.md            # Finalized Markdown post with YAML frontmatter
-    │   ├── article.html       # Publish-time React and Markdown render
-    │   ├── meta.json          # Publication marker and metadata
+    │   ├── meta.json          # Publication marker, TOC, reading time, related posts
     │   ├── cover.png          # Editorial cover illustration
     │   └── images/            # Inline images referenced in the article
     │       └── benchmark.png

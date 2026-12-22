@@ -1,6 +1,3 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import Article from "../../components/blog/article";
 import { xml } from "../../lib/blog/public";
 import { articleInfo, parsePost, type Entry } from "../../lib/blog/contract";
 import { defaultAuthor, siteUrl } from "../../lib/blog/config";
@@ -75,19 +72,11 @@ export async function derive(
                 if (meta.slug !== post.slug)
                     throw new Error("Slug mismatch: " + entry.key);
                 const details = { ...articleInfo(body), related: after(entry) };
-                const html = renderToStaticMarkup(
-                    createElement(Article, { post, body, ...details }),
-                );
                 const payload = bytes(
                     JSON.stringify({ meta: post, key: entry.key, ...details }),
                 );
                 const prefix = "blog/posts/" + post.slug + "/";
                 if (!dryRun) {
-                    await storage.put(
-                        prefix + "article.html",
-                        bytes(html),
-                        "text/html; charset=utf-8",
-                    );
                     await storage.put(
                         prefix + "meta.json",
                         payload,

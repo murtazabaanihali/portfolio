@@ -239,14 +239,23 @@ describe("BlogService publishing and management", () => {
                 "blog/posts/building-reliable-architecture/cover.png",
             );
 
-            const html = text(
-                (await storage.get(
-                    "blog/posts/building-reliable-architecture/article.html",
-                ))!,
+            const metaJson = JSON.parse(
+                text(
+                    (await storage.get(
+                        "blog/posts/building-reliable-architecture/meta.json",
+                    ))!,
+                ),
             );
-            expect(html).toContain("application/ld+json");
-            expect(html).toContain('id="introduction"');
-            expect(html).toContain("complete and substantive article body");
+            expect(metaJson.meta.slug).toBe("building-reliable-architecture");
+            expect(metaJson.key).toBe(
+                "blog/posts/building-reliable-architecture/post.md",
+            );
+            expect(metaJson.toc.some((h: { id: string }) => h.id === "introduction")).toBe(true);
+            expect(
+                await storage.get(
+                    "blog/posts/building-reliable-architecture/article.html",
+                ),
+            ).toBeNull();
             expect(text((await storage.get("blog/sitemap.xml"))!)).toContain(
                 "/blog/building-reliable-architecture",
             );
@@ -307,13 +316,18 @@ describe("BlogService publishing and management", () => {
             const res2 = await service.publish(postFile);
             const updatedManifest = await service.manifest();
 
-            const html = text(
+            const storedMd = text(
                 (await storage.get(
-                    "blog/posts/building-reliable-architecture/article.html",
+                    "blog/posts/building-reliable-architecture/post.md",
                 ))!,
             );
-            expect(html).toContain("Updated substantive article content");
-            expect(html).not.toContain("Initial substantive article");
+            expect(storedMd).toContain("Updated substantive article content");
+            expect(storedMd).not.toContain("Initial substantive article");
+            expect(
+                await storage.get(
+                    "blog/posts/building-reliable-architecture/article.html",
+                ),
+            ).toBeNull();
             expect(updatedManifest.posts.length).toBe(1);
             expect(updatedManifest.posts[0].meta.publishedAt).toBe(
                 initialPublishedAt,

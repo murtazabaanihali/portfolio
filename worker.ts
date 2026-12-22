@@ -1,8 +1,10 @@
 import type { Posts, Project } from "./lib/api";
 import { canonicalOrigin as site } from "./lib/blog/config";
 import type { Post } from "./lib/blog/contract";
+import { splitMarkdown } from "./lib/blog/markdown";
 import { validSlug, xml } from "./lib/blog/public";
 import { metadata } from "./lib/seo";
+import { renderArticle, type RelatedArticle } from "./worker/article";
 import {
     api,
     notFound,
@@ -11,6 +13,7 @@ import {
     unavailable,
     type Env,
 } from "./worker/http";
+import type { TocItem } from "./worker/markdown";
 import {
     blogSkeleton,
     link,
@@ -40,27 +43,37 @@ const feeds = new Map([
 async function article(url: URL, env: Env, slug: string, raw: boolean) {
     if (!validSlug(slug)) return notFound(url, env);
     const prefix = "blog/posts/" + slug + "/";
-    // Unpublish removes the publication marker but may retain source Markdown.
-    const marker = await env.BLOG_CONTENT.get(prefix + "meta.json");
+    // Unpublish removes meta.json while retaining source Markdown.
+    const [marker, source] = await Promise.all([
+        env.BLOG_CONTENT.get(prefix + "meta.json"),
+        env.BLOG_CONTENT.get(prefix + "post.md"),
+    ]);
     if (!marker) return notFound(url, env);
-    const { meta: post, key } = await marker.json<{
+    const {
+        meta: post,
+        key,
+        toc = [],
+        minutes = 1,
+        related = [],
+    } = await marker.json<{
         meta: Post;
         key: string;
+        toc?: TocItem[];
+        minutes?: number;
+        related?: RelatedArticle[];
     }>();
     if (post.status !== "published" || post.slug !== slug)
         return notFound(url, env);
+    if (!source || key !== prefix + "post.md") return unavailable();
 
     const canonical = site + "/blog/" + slug;
-    if (raw && key !== prefix + "post.md") return unavailable();
-    const object = await env.BLOG_CONTENT.get(
-        raw ? key : prefix + "article.html",
-    );
-    if (!object) return unavailable();
     if (raw)
-        return response(object.body, "text/markdown", {
+        return response(source.body, "text/markdown", {
             Link: `<${canonical}>; rel="canonical"`,
             "X-Robots-Tag": "noindex, follow",
         });
+
+    const { body } = splitMarkdown(await source.text());
     const head = metadata({
         url: canonical,
         title: post.title,
@@ -68,8 +81,17 @@ async function article(url: URL, env: Env, slug: string, raw: boolean) {
         article: post,
         image: new URL(post.cover.src, media).href,
     });
-    // Only the trusted CLI-rendered, HTML-disabled Markdown artifact is inserted as HTML.
-    return page(head, object.body);
+    const html = renderArticle({
+        post,
+        body,
+        toc,
+        minutes,
+        related,
+        canonical,
+        origin: site,
+        media,
+    });
+    return page(head, html);
 }
 
 async function blog(url: URL, env: Env) {
