@@ -9,11 +9,12 @@ import { ImageCarousel } from "@/components/image-carousel";
 import { GithubIcon } from "@/components/constant";
 import DOMPurify from "dompurify";
 import type { Project } from "@/lib/api";
+import { detailTitle } from "@/lib/layout-classes";
 
 export default function ProjectDetail({ project }: { project: Project }) {
     return (
         <div className="container mx-auto px-4 max-w-4xl">
-            <div className="mt-12">
+            <div className="mt-4 sm:mt-12">
                 <Button
                     asChild
                     variant="ghost"
@@ -27,10 +28,8 @@ export default function ProjectDetail({ project }: { project: Project }) {
                 </Button>
             </div>
             <div className="mb-8">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3">
-                    {project.title}
-                </h1>
-                <p className="text-lg sm:text-xl text-muted-foreground">
+                <h1 className={`${detailTitle} mb-4`}>{project.title}</h1>
+                <p className="text-base sm:text-lg leading-relaxed text-muted-foreground">
                     {project.shortDescription}
                 </p>
             </div>

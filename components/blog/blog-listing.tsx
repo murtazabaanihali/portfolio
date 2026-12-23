@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { Loader2, X } from "lucide-react";
 
+import { saveCurrentScroll } from "@/app/navigation/scroll";
 import { Button } from "@/components/ui/button";
 import { BlogPagination } from "@/components/blog/blog-pagination";
 import {
@@ -83,6 +84,7 @@ export function BlogListing({
             const newHref = qs ? `/blog?${qs}` : "/blog";
             const currentHref = location.pathname + location.search;
             if (mode === "push" && newHref !== currentHref) {
+                saveCurrentScroll();
                 window.history.pushState({ scrollY: 0 }, "", newHref);
             } else if (newHref !== currentHref) {
                 window.history.replaceState(
@@ -184,7 +186,7 @@ export function BlogListing({
               "Articles");
 
     return (
-        <div ref={containerRef}>
+        <div ref={containerRef} className="scroll-mt-24">
             <div className="grid gap-6 sm:gap-8 md:gap-10 md:grid-cols-[260px_minmax(0,1fr)]">
                 <BlogSidebar
                     searchInput={searchInput}
@@ -251,7 +253,7 @@ export function BlogListing({
                             />
                         ) : !posts.length ? (
                             <section className="py-20 text-center">
-                                <h2 className="font-serif text-lg font-semibold tracking-tight">
+                                <h2 className="text-lg font-semibold tracking-tight">
                                     {hasActiveFilters
                                         ? "No matching articles"
                                         : "Nothing published yet"}

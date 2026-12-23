@@ -8,6 +8,14 @@ export default defineConfig(({ mode }) => {
             alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },
         },
         define: {
+            "import.meta.env.PORTFOLIO_ICON": JSON.stringify(
+                env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN
+                    ? new URL(
+                          "/portfolio/favicon.png",
+                          env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN,
+                      ).href
+                    : "/favicon.ico",
+            ),
             "process.env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN": JSON.stringify(
                 env.NEXT_PUBLIC_MEDIA_CDN_DOMAIN,
             ),

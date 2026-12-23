@@ -31,7 +31,7 @@ export function PostRow({ post }: { post: Post }) {
                                 </>
                             )}
                         </p>
-                        <h3 className="mt-1 font-serif text-base font-bold leading-snug tracking-tight transition-colors group-hover:text-primary sm:text-xl">
+                        <h3 className="mt-1 text-base font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary sm:text-xl">
                             {post.title}
                         </h3>
                         <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:mt-1.5 sm:text-sm">

@@ -124,7 +124,9 @@ describe("worker/article", () => {
         expect(ld["@graph"][0].timeRequired).toBe("PT4M");
         expect(ld["@graph"][1]["@type"]).toBe("BreadcrumbList");
 
-        expect(html).toContain('class="reading-progress"');
+        expect(html).toMatch(
+            /<div class="[^"]*supports-\[animation-timeline:scroll\(\)\]:animate-reading-progress[^"]*" aria-hidden="true"><\/div>/,
+        );
         expect(html).toContain("max-w-4xl px-4");
         expect(html).not.toContain('aria-label="On this page"');
         expect(html).not.toContain("In this article");

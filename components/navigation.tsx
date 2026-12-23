@@ -1,228 +1,132 @@
 "use client";
 
-import { Menu } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUpRight, Menu } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+    Sheet,
+    SheetContent,
+    SheetTitle,
+    SheetTrigger,
+} from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NAVIGATION_ITEMS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { Monogram } from "@/components/monogram";
+import { siteWidth } from "@/lib/layout-classes";
 
-const useIsomorphicLayoutEffect =
-    typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-interface PillState {
-    left: number;
-    width: number;
-    visible: boolean;
-    animate: boolean;
+function MobileMenu({ activeHref }: { activeHref?: string }) {
+    const [isOpen, setIsOpen] = useState(false);
+    return (
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Open menu"
+                    className="hover:bg-[#819ab422] md:hidden [&_svg]:size-[19px]"
+                >
+                    <Menu className="size-5" />
+                </Button>
+            </SheetTrigger>
+            <SheetContent
+                side="right"
+                className="w-[280px]"
+                aria-describedby={undefined}
+            >
+                <SheetTitle className="sr-only">Navigation</SheetTitle>
+                <div className="flex flex-col space-y-2 mt-8">
+                    {NAVIGATION_ITEMS.map((item) => {
+                        const active = item.href === activeHref;
+                        return (
+                            <Button
+                                key={item.name}
+                                asChild
+                                variant={active ? "secondary" : "ghost"}
+                                className="w-full justify-start text-base transition-colors duration-200"
+                                onClick={() => setIsOpen(false)}
+                            >
+                                <a
+                                    href={item.href}
+                                    aria-current={active ? "page" : undefined}
+                                >
+                                    {item.name}
+                                </a>
+                            </Button>
+                        );
+                    })}
+                </div>
+            </SheetContent>
+        </Sheet>
+    );
 }
 
 export function Navigation({
     pathname,
-    hash,
+    hash = "",
 }: {
     pathname: string;
     hash?: string;
 }) {
-    const [localHash, setLocalHash] = useState("");
-    const [isOpen, setIsOpen] = useState(false);
-    const linksRef = useRef<HTMLDivElement>(null);
-    const itemRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
-    const hasMeasuredRef = useRef(false);
-    const [pill, setPill] = useState<PillState>({
-        left: 0,
-        width: 0,
-        visible: false,
-        animate: false,
-    });
+    const activeHref = NAVIGATION_ITEMS.find(({ href }) => {
+        if (pathname === "/") {
+            return href === (hash === "#work" ? "/projects" : "/" + hash);
+        }
+        return pathname === href || pathname.startsWith(href + "/");
+    })?.href;
 
-    const currentHash = hash !== undefined ? hash : localHash;
-
-    const isActive = (href: string) => {
-        const full = pathname + currentHash;
-        return (
-            href === full ||
-            (href === "/" && pathname === "/" && !currentHash) ||
-            (href === "/blog" && pathname.startsWith("/blog/"))
-        );
-    };
-
-    const activeHref = NAVIGATION_ITEMS.find((item) =>
-        isActive(item.href),
-    )?.href;
-
+    const [scrolled, setScrolled] = useState(false);
     useEffect(() => {
-        if (hash !== undefined) return;
-        const handleHash = () => setLocalHash(window.location.hash);
-        handleHash();
-        window.addEventListener("hashchange", handleHash);
-        return () => window.removeEventListener("hashchange", handleHash);
-    }, [hash]);
-
-    useIsomorphicLayoutEffect(() => {
-        const updatePill = (animate: boolean) => {
-            const container = linksRef.current;
-            const activeEl = activeHref
-                ? itemRefs.current.get(activeHref)
-                : undefined;
-            if (!container || !activeEl) {
-                setPill((prev) =>
-                    prev.visible ? { ...prev, visible: false, animate } : prev,
-                );
-                return;
-            }
-            const nextLeft = activeEl.offsetLeft;
-            const nextWidth = activeEl.offsetWidth;
-            setPill((prev) => {
-                if (
-                    prev.visible &&
-                    prev.left === nextLeft &&
-                    prev.width === nextWidth
-                ) {
-                    return prev;
-                }
-                return {
-                    left: nextLeft,
-                    width: nextWidth,
-                    visible: true,
-                    animate,
-                };
-            });
-            hasMeasuredRef.current = true;
-        };
-
-        updatePill(hasMeasuredRef.current);
-
-        const container = linksRef.current;
-        if (!container || typeof ResizeObserver === "undefined") return;
-        const ro = new ResizeObserver(() => updatePill(false));
-        ro.observe(container);
-        document.fonts?.ready.then(() => updatePill(false)).catch(() => {});
-        return () => ro.disconnect();
-    }, [activeHref]);
+        const update = () => setScrolled(window.scrollY > 32);
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        return () => window.removeEventListener("scroll", update);
+    }, []);
 
     return (
-        <header className="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-full max-w-4xl px-4">
+        <header
+            className={cn(
+                "fixed inset-x-0 top-0 transition-[background,box-shadow] [transition-duration:250ms] [transition-timing-function:ease] motion-reduce:transition-none motion-reduce:[&_*]:!transition-none",
+                scrolled && "bg-muted/[0.86] shadow-[0_1px_0_hsl(var(--foreground)/0.09)] backdrop-blur-[18px]",
+            )}
+        >
             <nav
+                className={cn(
+                    siteWidth,
+                    "flex h-[70px] items-center justify-between transition-[height] duration-300 [transition-timing-function:ease]",
+                    scrolled ? "md:h-[72px]" : "md:h-[clamp(86px,11svh,110px)]",
+                )}
                 aria-label="Primary navigation"
-                className="rounded-full border border-border bg-background/80 backdrop-blur-md shadow-sm"
             >
-                <div className="flex items-center justify-between px-4 sm:px-6 py-2.5">
+                <a href="/" className="text-foreground max-md:[&_svg]:w-12">
+                    <Monogram />
+                </a>
+                <div className="absolute left-1/2 hidden -translate-x-1/2 gap-[clamp(16px,2.4vw,42px)] md:flex">
+                    {NAVIGATION_ITEMS.map(({ name, href }) =>
+                        href === "/#contact" ? null : (
+                            <a
+                                key={href}
+                                href={href}
+                                className="relative px-1 py-[7px] text-[15px] font-medium tracking-[-0.02em] text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:-bottom-0.5 aria-[current=page]:after:left-1/2 aria-[current=page]:after:size-[5px] aria-[current=page]:after:-translate-x-1/2 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary"
+                                aria-current={
+                                    href === activeHref ? "page" : undefined
+                                }
+                            >
+                                {name}
+                            </a>
+                        ),
+                    )}
+                </div>
+                <div className="flex items-center gap-[18px] max-[901px]:gap-1.5 max-md:-mr-2">
+                    <ThemeToggle className="hover:bg-[#819ab422] [&_svg]:size-[19px]" />
                     <a
-                        href="/"
-                        className="text-base sm:text-lg font-bold tracking-tight text-foreground transition-colors hover:text-foreground/80"
+                        className="flex items-center gap-2.5 rounded-full bg-foreground px-5 py-3 text-sm font-[550] tracking-[-0.015em] text-background transition-[background,color,transform,box-shadow] duration-200 [transition-timing-function:ease] hover:-translate-y-0.5 max-md:gap-1.5 max-md:px-[15px] max-md:py-2.5 max-md:text-[13px]"
+                        href="/#contact"
                     >
-                        Murtaza Baanihali
+                        Let’s talk <ArrowUpRight size={17} />
                     </a>
-                    <div className="hidden md:flex items-center gap-1">
-                        <div
-                            ref={linksRef}
-                            className="relative flex items-center gap-1"
-                        >
-                            <span
-                                aria-hidden="true"
-                                className={cn(
-                                    "pointer-events-none absolute inset-y-0 left-0 rounded-md bg-secondary shadow-sm",
-                                    pill.animate
-                                        ? "nav-pill-glide"
-                                        : "transition-opacity duration-150 motion-reduce:transition-none",
-                                )}
-                                style={{
-                                    width: `${pill.width}px`,
-                                    transform: `translateX(${pill.left}px)`,
-                                    opacity: pill.visible ? 1 : 0,
-                                }}
-                            />
-                            {NAVIGATION_ITEMS.map((item) => {
-                                const active = item.href === activeHref;
-                                return (
-                                    <Button
-                                        key={item.name}
-                                        asChild
-                                        variant="ghost"
-                                        size="sm"
-                                        className={cn(
-                                            "relative z-10 transition-colors duration-200",
-                                            active
-                                                ? "text-foreground hover:bg-transparent hover:text-foreground"
-                                                : "text-muted-foreground hover:text-foreground",
-                                        )}
-                                    >
-                                        <a
-                                            ref={(el) => {
-                                                if (el) {
-                                                    itemRefs.current.set(
-                                                        item.href,
-                                                        el,
-                                                    );
-                                                } else {
-                                                    itemRefs.current.delete(
-                                                        item.href,
-                                                    );
-                                                }
-                                            }}
-                                            href={item.href}
-                                            aria-current={
-                                                active ? "page" : undefined
-                                            }
-                                        >
-                                            {item.name}
-                                        </a>
-                                    </Button>
-                                );
-                            })}
-                        </div>
-                        <div className="ml-1 pl-1 border-l border-border">
-                            <ThemeToggle />
-                        </div>
-                    </div>
-                    <div className="md:hidden flex items-center gap-1">
-                        <ThemeToggle />
-                        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                            <SheetTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label="Open menu"
-                                >
-                                    <Menu className="size-5" />
-                                </Button>
-                            </SheetTrigger>
-                            <SheetContent side="right" className="w-[280px]">
-                                <div className="flex flex-col space-y-2 mt-8">
-                                    {NAVIGATION_ITEMS.map((item) => {
-                                        const active = item.href === activeHref;
-                                        return (
-                                            <Button
-                                                key={item.name}
-                                                asChild
-                                                variant={
-                                                    active
-                                                        ? "secondary"
-                                                        : "ghost"
-                                                }
-                                                className="w-full justify-start text-base transition-colors duration-200"
-                                                onClick={() => setIsOpen(false)}
-                                            >
-                                                <a
-                                                    href={item.href}
-                                                    aria-current={
-                                                        active
-                                                            ? "page"
-                                                            : undefined
-                                                    }
-                                                >
-                                                    {item.name}
-                                                </a>
-                                            </Button>
-                                        );
-                                    })}
-                                </div>
-                            </SheetContent>
-                        </Sheet>
-                    </div>
+                    <MobileMenu activeHref={activeHref} />
                 </div>
             </nav>
         </header>

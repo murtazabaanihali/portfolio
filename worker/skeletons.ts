@@ -1,3 +1,12 @@
+import { PROJECTS_INTRO } from "../lib/constants";
+import {
+    detailTitle,
+    pageBody,
+    pageIntro,
+    pageTitle,
+    siteWidth,
+    workGrid,
+} from "../lib/layout-classes";
 import type { Posts, Project } from "../lib/api";
 import { xml } from "../lib/blog/public";
 
@@ -8,7 +17,7 @@ const skelSoft = (cls: string) =>
     `<div class="rounded-md bg-muted/70 motion-safe:animate-pulse ${cls}"></div>`;
 
 export function link(path: string, title: string, description: string) {
-    return `<article class="py-4"><h2 class="font-serif text-xl"><a href="${xml(path)}">${xml(title)}</a></h2>
+    return `<article class="py-4"><h2 class="font-semibold text-xl"><a href="${xml(path)}">${xml(title)}</a></h2>
         <p class="text-muted-foreground">${xml(description)}</p></article>`;
 }
 
@@ -54,9 +63,9 @@ export function blogSkeleton(
         : "";
     const featured = showFeatured
         ? `<div class="rounded-lg border bg-card shadow-sm overflow-hidden">
-            <div class="grid md:grid-cols-2">
-                <div class="aspect-[16/10] sm:aspect-[16/9] md:aspect-auto md:min-h-[300px] bg-muted motion-safe:animate-pulse"></div>
-                <div class="flex flex-col justify-center p-5 sm:p-7 md:p-10">
+            <div class="grid lg:grid-cols-2">
+                <div class="aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[300px] bg-muted motion-safe:animate-pulse"></div>
+                <div class="flex flex-col justify-center p-5 sm:p-7 xl:p-10">
                     <div class="mb-2.5 h-[22px] w-14 rounded-full bg-secondary motion-safe:animate-pulse sm:mb-3"></div>
                     <div class="flex h-4 items-center gap-2 sm:h-5">
                         ${skelSoft("h-3 w-20 sm:h-3.5")}
@@ -122,10 +131,10 @@ export function blogSkeleton(
                     ${skelSoft("mt-3 h-3.5 w-64")}
                 </div>`
               : "";
-    return `<main class="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 sm:pb-24 sm:pt-28 md:px-8">
+    return `<main class="${siteWidth} ${pageBody}">
         <header class="pb-6 sm:pb-8">
-            <h1 class="font-serif text-3xl font-bold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">Notes from building software.</h1>
-            <p class="mt-3 max-w-2xl text-sm text-muted-foreground sm:mt-4 sm:text-base md:mt-4 md:text-lg">${xml(description)}</p>
+            <h1 class="${pageTitle}">Notes from building software<span>.</span></h1>
+            <p class="${pageIntro}">${xml(description)}</p>
         </header>
         <div class="mb-6 h-px w-full shrink-0 bg-border sm:mb-10" aria-hidden="true"></div>
         <div class="grid gap-6 sm:gap-8 md:gap-10 md:grid-cols-[260px_minmax(0,1fr)]">
@@ -156,35 +165,24 @@ export function projectsSkeleton(data: Project[], links: string) {
         .join("");
     const cards = Array.from(
         { length: count },
-        () => `<div class="rounded-lg border bg-card shadow-sm h-full overflow-hidden flex flex-col">
-            <div class="aspect-video bg-muted motion-safe:animate-pulse"></div>
-            <div class="flex flex-col space-y-1.5 p-6 flex-1 pb-3">
-                ${skel("h-6 w-2/3")}
-                ${skel("h-4 w-full mt-2")}
-                ${skel("h-4 w-4/5")}
-            </div>
-            <div class="p-6 pt-0 flex flex-wrap gap-1.5">
-                ${skel("h-5 w-14 rounded-full")}
-                ${skel("h-5 w-16 rounded-full")}
-                ${skel("h-5 w-12 rounded-full")}
-            </div>
+        () => `<div>
+            ${skel("aspect-[1.7] rounded-3xl")}
+            ${skel("h-7 mt-5 w-2/3")}
+            ${skel("h-4 w-full mt-3")}
+            ${skel("h-4 w-4/5 mt-2")}
         </div>`,
     ).join("");
-    return `<main class="min-h-screen pt-40 md:pt-52 pb-20">
-        <div class="container mx-auto px-4 max-w-6xl">
-            <div class="text-center mb-16">
-                <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4">My Projects</h1>
-                <p class="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-                    A collection of projects showcasing my expertise in full-stack development, from web applications to mobile solutions and AI-powered platforms.
-                </p>
-                <div class="flex flex-wrap justify-center gap-2 mb-8" aria-hidden="true">${pills}</div>
-            </div>
-            <div role="status" aria-label="Loading projects" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <span class="sr-only">Loading projects…</span>
-                ${cards}
-            </div>
-            <noscript>${links}</noscript>
+    return `<main class="${siteWidth} ${pageBody}">
+        <header>
+            <h1 class="${pageTitle}">Projects<span>.</span></h1>
+            <p class="${pageIntro}">${xml(PROJECTS_INTRO)}</p>
+        </header>
+        <div class="mt-8 flex flex-wrap gap-2" aria-hidden="true">${pills}</div>
+        <div role="status" aria-label="Loading projects" class="${workGrid}">
+            <span class="sr-only">Loading projects…</span>
+            ${cards}
         </div>
+        <noscript>${links}</noscript>
     </main>`;
 }
 
@@ -206,14 +204,14 @@ export function projectDetailSkeleton(
     ).join("");
     return `<main class="min-h-screen pt-24 pb-20">
         <div class="container mx-auto px-4 max-w-4xl">
-            <div class="mt-12">
+            <div class="mt-4 sm:mt-12">
                 <a href="/projects" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium h-9 rounded-md px-3 mb-4 -ml-3 text-muted-foreground hover:text-foreground">
                     ← Back to Projects
                 </a>
             </div>
             <div class="mb-8">
-                <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3">${xml(project.title)}</h1>
-                <p class="text-lg sm:text-xl text-muted-foreground">${xml(project.shortDescription)}</p>
+                <h1 class="${detailTitle} mb-4">${xml(project.title)}</h1>
+                <p class="text-base sm:text-lg leading-relaxed text-muted-foreground">${xml(project.shortDescription)}</p>
             </div>
             <div role="status" aria-label="Loading project details">
                 <span class="sr-only">Loading project details…</span>
