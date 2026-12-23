@@ -33,7 +33,16 @@ import {
     Kubernetes,
     HTML5,
 } from "developer-icons";
-import { ChevronUp, Database, Workflow } from "lucide-react";
+import {
+    BrainCircuit,
+    ChevronUp,
+    Cloud,
+    Database,
+    PanelsTopLeft,
+    Server,
+    Smartphone,
+    Workflow,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { ProjectTag } from "@/lib/api";
@@ -64,7 +73,11 @@ export const GithubIcon = ({ className, ...props }: any) => {
 
 export const SKILL_CATEGORIES = [
     {
-        title: "Frontend Development",
+        title: "Frontend",
+        icon: PanelsTopLeft,
+        heading: "Web interfaces",
+        description:
+            "I build web apps with React and TypeScript, from live inboxes to research dashboards.",
         skills: [
             { name: "HTML & CSS", icon: HTML5, url: "https://html.com" },
             {
@@ -83,7 +96,11 @@ export const SKILL_CATEGORIES = [
         ],
     },
     {
-        title: "Backend Development",
+        title: "Backend",
+        icon: Server,
+        heading: "APIs & services",
+        description:
+            "I use Node.js for event-driven APIs and Python for statistical analysis in Thesis Maker.",
         skills: [
             { name: "Node.js", icon: NodeJs, url: "https://nodejs.org" },
             {
@@ -117,7 +134,11 @@ export const SKILL_CATEGORIES = [
         ],
     },
     {
-        title: "Database & Storage",
+        title: "Databases",
+        icon: Database,
+        heading: "Storage & caching",
+        description:
+            "I keep product data in PostgreSQL and use Redis for fast lookups and background jobs.",
         skills: [
             {
                 name: "PostgreSQL",
@@ -137,6 +158,10 @@ export const SKILL_CATEGORIES = [
     },
     {
         title: "Cloud & DevOps",
+        icon: Cloud,
+        heading: "Cloud infrastructure",
+        description:
+            "I built Dhesend’s email delivery pipeline with AWS SES, SQS and Lambda.",
         skills: [
             { name: "Docker", icon: Docker, url: "https://www.docker.com" },
             {
@@ -184,7 +209,11 @@ export const SKILL_CATEGORIES = [
         ],
     },
     {
-        title: "AI & Machine Learning",
+        title: "AI & ML",
+        icon: BrainCircuit,
+        heading: "Applied AI",
+        description:
+            "I integrate language and image models into research workflows and creative tools like DheGEN.",
         skills: [
             {
                 name: "Hugging Face",
@@ -215,7 +244,11 @@ export const SKILL_CATEGORIES = [
         ],
     },
     {
-        title: "Mobile & Desktop Development",
+        title: "Mobile & Desktop",
+        icon: Smartphone,
+        heading: "Cross-platform apps",
+        description:
+            "I built Breathings with React Native and Expo, including guided sessions and live audio.",
         skills: [
             {
                 name: "React Native",
@@ -288,12 +321,6 @@ export const PROJECT_FILTER_MAP: Partial<Record<ProjectTag, string>> = {
     mobile: "Mobile Apps",
     ai: "AI/ML",
     desktop: "Desktop Apps",
-    saas: "SAAS",
+    saas: "SaaS",
     other: "Other",
 };
-
-export const ABOUT_SECTION_BADGES = [
-    "⚡ Rapid Adaptor",
-    "🧠 Strategic Thinker",
-    "🔥 Peak Performer",
-];

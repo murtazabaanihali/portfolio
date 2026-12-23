@@ -78,7 +78,7 @@ export function BlogSidebar({
                                 className={
                                     "flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:w-full md:shrink md:rounded-md md:px-3 md:py-2 md:text-sm " +
                                     (isActive
-                                        ? "bg-secondary font-medium text-secondary-foreground"
+                                        ? "bg-secondary font-semibold text-primary"
                                         : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")
                                 }
                             >

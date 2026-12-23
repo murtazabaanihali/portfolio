@@ -2,7 +2,12 @@ import { categories } from "../lib/blog/config";
 import type { Post } from "../lib/blog/contract";
 import { categoryName } from "../lib/blog/format";
 import { jsonLd, xml } from "../lib/blog/public";
+import { detailTitle } from "../lib/layout-classes";
 import { renderMarkdown, type TocItem } from "./markdown";
+import { articleProseClasses } from "./prose-classes";
+
+// Scroll-driven reading progress (no JavaScript, hidden for reduced motion).
+const readingProgress = "pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2.5px] origin-left scale-x-0 bg-primary supports-[animation-timeline:scroll()]:animate-reading-progress supports-[animation-timeline:scroll()]:[animation-timeline:scroll(root)] motion-reduce:hidden";
 
 export interface RelatedArticle {
     slug: string;
@@ -189,7 +194,7 @@ export function renderArticle({
                                         <img src="${xml(resolveMedia(imageKey, media))}" alt="" loading="lazy" decoding="async" width="400" height="260" class="aspect-[3/2] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
                                     </div>
                                     <div class="p-4">
-                                        <h3 class="font-serif text-[1.02rem] font-semibold leading-snug tracking-tight capitalize transition-colors group-hover:text-primary">${xml(formatSlugTitle(slug))}</h3>
+                                        <h3 class="text-[1.02rem] font-semibold leading-snug tracking-tight capitalize transition-colors group-hover:text-primary">${xml(formatSlugTitle(slug))}</h3>
                                     </div>
                                 </a>
                             </article>`,
@@ -199,10 +204,10 @@ export function renderArticle({
         </section>`
         : "";
 
-    const containerClass = "mx-auto w-full max-w-4xl px-4 pb-20 pt-28";
+    const containerClass = "mx-auto w-full max-w-4xl px-4 pb-20 pt-28 sm:pt-36";
 
     return `<script type="application/ld+json">${jsonLd(structuredData)}</script>
-<div class="reading-progress" aria-hidden="true"></div>
+<div class="${readingProgress}" aria-hidden="true"></div>
 <div id="article-top" class="${containerClass}">
     <article data-article class="min-w-0">
         <header>
@@ -212,7 +217,7 @@ export function renderArticle({
                 <a href="/blog?category=${xml(p.category)}" class="inline-flex items-center rounded-full border border-border/70 bg-secondary/60 px-2.5 py-0.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-foreground/25 hover:bg-secondary">${xml(catLabel)}</a>
             </nav>
 
-            <h1 class="mt-6 font-serif text-[2.05rem] font-bold leading-[1.12] tracking-tight text-balance sm:text-[2.65rem]">${xml(p.title)}</h1>
+            <h1 class="mt-6 ${detailTitle}">${xml(p.title)}</h1>
             <p class="mt-4 text-[1.08rem] leading-relaxed text-muted-foreground sm:text-lg">${xml(p.description)}</p>
 
             <div class="mt-7 border-y border-border/80 py-4 text-sm">
@@ -242,9 +247,9 @@ export function renderArticle({
             </figure>
         </header>
 
-        <div class="blog-prose mt-10">${proseHtml}</div>
+        <div class="mt-10 ${xml(articleProseClasses)}">${proseHtml}</div>
 
-        <footer class="mt-14 border-t border-border/80 pt-8">
+        <div class="mt-14 border-t border-border/80 pt-8">
             ${updatedHtml}
             ${tagsHtml}
             <div class="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
@@ -254,7 +259,7 @@ export function renderArticle({
                     <a href="#article-top" class="text-xs transition-colors hover:text-foreground">↑ Back to top</a>
                 </div>
             </div>
-        </footer>
+        </div>
     </article>
 </div>
 ${relatedHtml}`;

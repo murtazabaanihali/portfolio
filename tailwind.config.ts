@@ -7,6 +7,8 @@ const config = {
         "./components/**/*.{ts,tsx}",
         "./app/**/*.{ts,tsx}",
         "./worker/**/*.ts",
+        "./lib/layout-classes.ts",
+        "./index.html",
         "*.{js,ts,jsx,tsx,mdx}",
     ],
     prefix: "",
@@ -19,6 +21,9 @@ const config = {
             },
         },
         extend: {
+            borderColor: {
+                DEFAULT: "hsl(var(--border))",
+            },
             colors: {
                 border: "hsl(var(--border))",
                 input: "hsl(var(--input))",
@@ -60,8 +65,29 @@ const config = {
                 sm: "calc(var(--radius) - 4px)",
             },
             fontFamily: {
-                sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-                serif: ["var(--font-serif)", "Georgia", "serif"],
+                sans: ["Inter", "system-ui", "sans-serif"],
+            },
+            keyframes: {
+                "page-enter": {
+                    from: { opacity: "0", transform: "translateY(8px)" },
+                    to: { opacity: "1", transform: "translateY(0)" },
+                },
+                "hero-arrive": {
+                    from: { opacity: "0", translate: "0 14px" },
+                },
+                glide: {
+                    to: { translate: "10% -12%" },
+                },
+                "reading-progress": {
+                    from: { transform: "scaleX(0)" },
+                    to: { transform: "scaleX(1)" },
+                },
+            },
+            animation: {
+                "page-enter": "page-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) both",
+                "hero-arrive": "hero-arrive 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) backwards",
+                glide: "glide 14s ease-in-out infinite alternate",
+                "reading-progress": "reading-progress linear both",
             },
         },
     },

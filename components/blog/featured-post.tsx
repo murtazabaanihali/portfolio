@@ -9,8 +9,8 @@ export function FeaturedPost({ post }: { post: Post }) {
         <article className="group">
             <a href={`/blog/${post.slug}`} className="block">
                 <Card className="overflow-hidden transition-colors hover:border-foreground/30">
-                    <div className="grid md:grid-cols-2">
-                        <div className="relative aspect-[16/10] bg-muted sm:aspect-[16/9] md:aspect-auto md:min-h-[300px]">
+                    <div className="grid lg:grid-cols-2">
+                        <div className="relative aspect-[16/10] bg-muted sm:aspect-[16/9] lg:aspect-auto lg:min-h-[300px]">
                             {/* Public CDN images bypass Next image cache so no extra freshness TTL. */}
                             <img
                                 src={coverUrl(post.cover.src)}
@@ -20,10 +20,10 @@ export function FeaturedPost({ post }: { post: Post }) {
                                 className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                             />
                         </div>
-                        <div className="flex flex-col justify-center p-5 sm:p-7 md:p-10">
+                        <div className="flex flex-col justify-center min-w-0 p-5 sm:p-7 xl:p-10">
                             <div>
                                 <Badge
-                                    variant="secondary"
+                                    variant="default"
                                     className="mb-2.5 sm:mb-3"
                                 >
                                     Latest
@@ -42,7 +42,7 @@ export function FeaturedPost({ post }: { post: Post }) {
                                     </>
                                 )}
                             </div>
-                            <h2 className="mt-2.5 font-serif text-xl font-bold leading-snug tracking-tight sm:mt-3 sm:text-2xl md:text-3xl">
+                            <h2 className="mt-2.5 text-xl font-semibold leading-tight tracking-[-.035em] transition-colors group-hover:text-primary sm:mt-3 sm:text-2xl xl:text-3xl">
                                 {post.title}
                             </h2>
                             <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:mt-3 sm:line-clamp-3 sm:text-sm md:text-base">

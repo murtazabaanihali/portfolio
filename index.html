@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="%PORTFOLIO_ICON%" />
         <link
             rel="alternate"
             type="application/rss+xml"
@@ -27,9 +27,9 @@
         </script>
         <script type="module" src="/app/client.tsx"></script>
     </head>
-    <body class="font-sans">
-        <div id="navigation"></div>
-        <div id="content"></div>
+    <body class="bg-background font-sans text-foreground antialiased selection:bg-primary/20 selection:text-foreground">
+        <div id="navigation" class="relative z-40"></div>
+        <div id="content" class="bg-[linear-gradient(180deg,hsl(var(--sky)),transparent_32rem)] focus:outline-none"></div>
         <div id="footer"></div>
     </body>
 </html>

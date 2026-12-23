@@ -4,6 +4,7 @@ import rehypeSlug from "rehype-slug";
 import { ExternalLink, Hash } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { detailTitle } from "@/lib/layout-classes";
 
 interface PolicyMarkdownProps {
     content: string;
@@ -16,9 +17,7 @@ export function PolicyMarkdown({ content }: PolicyMarkdownProps) {
                 rehypePlugins={[rehypeSlug]}
                 components={{
                     h1: ({ children }) => (
-                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text text-transparent mb-6 pb-2">
-                            {children}
-                        </h1>
+                        <h1 className={`${detailTitle} mb-6`}>{children}</h1>
                     ),
                     h2: ({ id, children }) => (
                         <h2

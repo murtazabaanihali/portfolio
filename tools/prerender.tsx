@@ -19,9 +19,9 @@ const analytics =
 const shell = source
     .replace("</head>", () => analytics + "</head>")
     .replace(
-        '<div id="navigation"></div>',
-        () =>
-            `<div id="navigation">${renderToStaticMarkup(<Navigation pathname="" />)}</div>`,
+        /(<div id="navigation"[^>]*>)<\/div>/,
+        (_, openingTag: string) =>
+            `${openingTag}${renderToStaticMarkup(<Navigation pathname="" />)}</div>`,
     )
     .replace('<div id="footer"></div>', () => renderToStaticMarkup(<Footer />));
 
@@ -30,8 +30,8 @@ function page(path: string, title: string, description: string, body: string) {
     const html = shell
         .replace("</head>", () => head + "</head>")
         .replace(
-            '<div id="content"></div>',
-            () => `<div id="content">${body}</div>`,
+            /(<div id="content"[^>]*>)<\/div>/,
+            (_, openingTag: string) => `${openingTag}${body}</div>`,
         );
     return Bun.write(dir + (path === "/" ? "/index" : path) + ".html", html);
 }
@@ -44,8 +44,8 @@ await Promise.all([
     ),
     page(
         "/",
-        "Full-Stack Developer",
-        "Murtaza Baanihali — full-stack developer and founder building products for web, mobile and desktop.",
+        "Senior Full-Stack Developer & Founder",
+        "Murtaza Baanihali — senior full-stack developer and founder building web and mobile products at Dhem. Explore selected projects, experience and résumé.",
         renderToString(<Home />),
     ),
     page(

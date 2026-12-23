@@ -2,17 +2,19 @@ import { type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { Navigation } from "@/components/navigation";
+import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import type { Posts, Project } from "@/lib/api";
 import { canonicalOrigin } from "@/lib/blog/config";
 import { getImageFullURL } from "@/lib/utils";
+import { pageBody, siteWidth } from "@/lib/layout-classes";
 import "./globals.css";
-import "@/styles/blog.css";
 
 const DYNAMIC_TTL_MS = 90_000;
 const STATIC_TTL_MS = 10 * 60_000;
 const MAX_CACHE_ENTRIES = 40;
 const PROGRESS_DELAY_MS = 120;
+const ENTER_CLASS = "motion-safe:animate-page-enter";
 
 const SEO_SELECTORS = [
     'link[rel="canonical"]',
@@ -74,7 +76,6 @@ type HistoryState = { scrollY?: number } & Record<string, unknown>;
 
 const navEl = document.getElementById("navigation")!;
 const contentEl = document.getElementById("content")!;
-contentEl.classList.add("focus:outline-none");
 
 const navRoot = createRoot(navEl);
 let contentRoot: Root | null = null;
@@ -97,7 +98,8 @@ const projectBySlugCache = new Map<
 
 // Subtle top navigation progress bar (only appears if a transition takes > 120ms)
 const progressEl = document.createElement("div");
-progressEl.className = "spa-progress";
+progressEl.className =
+    "pointer-events-none fixed inset-x-0 top-0 z-[70] h-0.5 origin-left scale-x-0 bg-primary opacity-0 [transition:transform_220ms_cubic-bezier(0.22,1,0.36,1),opacity_180ms_ease] data-[state=loading]:scale-x-[0.28] data-[state=loading]:opacity-[0.85] data-[state=trickling]:scale-x-[0.68] data-[state=trickling]:opacity-[0.85] data-[state=done]:scale-x-100 data-[state=done]:[transition:transform_140ms_ease-out,opacity_240ms_ease_80ms] motion-reduce:hidden";
 progressEl.setAttribute("aria-hidden", "true");
 document.body.appendChild(progressEl);
 
@@ -117,12 +119,9 @@ function startProgress() {
     window.clearTimeout(progressHideTimer);
     window.clearTimeout(progressTrickleTimer);
     progressShowTimer = window.setTimeout(() => {
-        progressEl.style.transform = "scaleX(0.28)";
         progressEl.dataset.state = "loading";
         progressTrickleTimer = window.setTimeout(() => {
-            if (progressEl.dataset.state === "loading") {
-                progressEl.style.transform = "scaleX(0.68)";
-            }
+            progressEl.dataset.state = "trickling";
         }, 260);
     }, PROGRESS_DELAY_MS);
 }
@@ -130,16 +129,14 @@ function startProgress() {
 function finishProgress() {
     window.clearTimeout(progressShowTimer);
     window.clearTimeout(progressTrickleTimer);
-    if (progressEl.dataset.state !== "loading") {
+    const state = progressEl.dataset.state;
+    if (state !== "loading" && state !== "trickling") {
         delete progressEl.dataset.state;
-        progressEl.style.transform = "scaleX(0)";
         return;
     }
-    progressEl.style.transform = "scaleX(1)";
     progressEl.dataset.state = "done";
     progressHideTimer = window.setTimeout(() => {
         delete progressEl.dataset.state;
-        progressEl.style.transform = "scaleX(0)";
     }, 340);
 }
 
@@ -159,6 +156,7 @@ function renderNav(pathname: string, hash: string, sync = false) {
         navRoot.render(
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
                 <Navigation pathname={pathname} hash={hash} />
+                <Toaster richColors />
             </ThemeProvider>,
         );
     if (sync) {
@@ -172,13 +170,13 @@ let enterTimer: number | undefined;
 
 function playContentEnter() {
     window.clearTimeout(enterTimer);
-    contentEl.classList.remove("spa-entering");
+    contentEl.classList.remove(ENTER_CLASS);
     if (prefersReducedMotion()) return;
     // Force reflow so rapid consecutive navigations restart the enter animation cleanly
     void contentEl.offsetWidth;
-    contentEl.classList.add("spa-entering");
+    contentEl.classList.add(ENTER_CLASS);
     enterTimer = window.setTimeout(() => {
-        contentEl.classList.remove("spa-entering");
+        contentEl.classList.remove(ENTER_CLASS);
     }, 280);
 }
 
@@ -575,7 +573,7 @@ async function resolveReactElement(
     if (page.kind === "projects") {
         const { default: Projects } = await import("@/components/projects");
         return (
-            <main className="min-h-screen pt-40 md:pt-52 pb-20">
+            <main className={`${siteWidth} ${pageBody}`}>
                 <Projects catalog={page.data as Project[]} />
             </main>
         );
@@ -818,7 +816,7 @@ async function navigate(
 
     const cached = getCachedPage(destPath, destSearch);
     if (cached) {
-        // Start sliding the navbar pill immediately alongside the content swap
+        // Keep the active link in sync with the content swap.
         if (!isInitialBoot) renderNav(destPath, destHash, true);
         await applyPage(cached, {
             hash: destHash,
@@ -831,7 +829,7 @@ async function navigate(
 
     const controller = new AbortController();
     activeAbort = controller;
-    // Optimistically glide the active navbar pill immediately on click for crisp feedback
+    // Update the active link while the next page loads.
     if (opts.push) renderNav(destPath, destHash, true);
     startProgress();
 
@@ -936,8 +934,8 @@ async function boot() {
         : undefined;
     if (initialData !== undefined) cacheProjectData(initialKind, initialData);
 
-    // Seed cache with the initially loaded document so Back returns instantly
-    storePageInCache({
+    // Use the same page description for initial rendering and navigation.
+    const initialPage: ParsedPage = {
         kind: initialKind,
         pathname: normalizePath(currentPathname),
         search: currentSearch,
@@ -947,64 +945,22 @@ async function boot() {
             'link[rel="canonical"]',
         )?.href,
         head: captureHead(document),
-    });
+    };
+    storePageInCache(initialPage);
 
-    if (payload) {
-        if (currentPathname === "/blog") {
-            const { default: Blog } = await import("./blog");
-            contentRoot = createRoot(contentEl);
-            contentRoot.render(<Blog initial={initialData as Posts} />);
-        } else if (currentPathname === "/projects") {
-            const { default: Projects } = await import("@/components/projects");
-            contentRoot = createRoot(contentEl);
-            contentRoot.render(
-                <main className="min-h-screen pt-40 md:pt-52 pb-20">
-                    <Projects catalog={initialData as Project[]} />
-                </main>,
-            );
-        } else {
-            const { default: ProjectDetail } =
-                await import("@/components/project-detail");
-            contentRoot = createRoot(contentEl);
-            contentRoot.render(
-                <main className="min-h-screen pt-24 pb-20">
-                    <ProjectDetail project={initialData as Project} />
-                </main>,
-            );
-        }
+    const element = await resolveReactElement(initialPage);
+    if (element && initialKind === "home") {
+        contentRoot = hydrateRoot(contentEl, element);
+    } else if (element) {
+        contentRoot = createRoot(contentEl);
+        contentRoot.render(element);
     } else if (share) {
         const { CopyLink } = await import("@/components/blog/copy-link");
-        mountRawIslands(
-            {
-                kind: "article",
-                pathname: normalizePath(currentPathname),
-                search: currentSearch,
-                html: "",
-                canonical: document.querySelector<HTMLLinkElement>(
-                    'link[rel="canonical"]',
-                )?.href,
-                head: captureHead(document),
-            },
-            { CopyLink },
-            false,
-        );
+        mountRawIslands(initialPage, { CopyLink }, false);
     } else if (toolbar) {
         const { PolicyToolbar } =
             await import("@/components/policies/policy-toolbar");
-        mountRawIslands(
-            {
-                kind: "policy",
-                pathname: normalizePath(currentPathname),
-                search: currentSearch,
-                html: "",
-                head: captureHead(document),
-            },
-            { PolicyToolbar },
-            true,
-        );
-    } else if (currentPathname === "/") {
-        const { default: Home } = await import("./home");
-        contentRoot = hydrateRoot(contentEl, <Home />);
+        mountRawIslands(initialPage, { PolicyToolbar }, true);
     }
 
     isInitialBoot = false;

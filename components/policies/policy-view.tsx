@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PolicyToolbar } from "./policy-toolbar";
 import { PolicyMarkdown } from "./policy-markdown";
-import { PolicyFooterCard } from "./policy-footer-card";
 import { cn } from "@/lib/utils";
+import { pageBody } from "@/lib/layout-classes";
 
 interface PolicyViewProps {
     type: "privacy" | "terms";
@@ -15,7 +15,7 @@ export function PolicyView({ type, content }: PolicyViewProps) {
     const isPrivacy = type === "privacy";
 
     return (
-        <div className="min-h-screen pt-32 md:pt-40 pb-20">
+        <div className={pageBody}>
             <div id="policy-toolbar">
                 <PolicyToolbar />
             </div>
@@ -36,7 +36,7 @@ export function PolicyView({ type, content }: PolicyViewProps) {
                     </Button>
 
                     {/* Tab Switcher */}
-                    <div className="inline-flex items-center p-1 rounded-lg bg-muted/60 border border-border text-xs">
+                    <div className="inline-flex items-center p-1 rounded-full bg-muted/60 border border-border text-xs">
                         <Button
                             asChild
                             variant={isPrivacy ? "default" : "ghost"}
@@ -71,12 +71,10 @@ export function PolicyView({ type, content }: PolicyViewProps) {
                 </div>
 
                 {/* Main Document Content */}
-                <main className="space-y-8">
+                <main>
                     <Card className="p-6 sm:p-10 md:p-12">
                         <PolicyMarkdown content={content} />
                     </Card>
-
-                    <PolicyFooterCard type={type} />
                 </main>
             </div>
         </div>

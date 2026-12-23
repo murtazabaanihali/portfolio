@@ -3,6 +3,7 @@ import { Separator } from "@/components/ui/separator";
 import { BlogListing } from "@/components/blog/blog-listing";
 import { postsKey } from "@/swr/blog";
 import type { Posts } from "@/lib/api";
+import { pageBody, pageIntro, pageTitle, siteWidth } from "@/lib/layout-classes";
 
 export default function Blog({ initial }: { initial: Posts }) {
     const query = new URLSearchParams(location.search);
@@ -12,12 +13,12 @@ export default function Blog({ initial }: { initial: Posts }) {
     const key = postsKey({ page: initial.page, category, tag, search });
     return (
         <SWRConfig value={{ fallback: { [key]: initial } }}>
-            <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 sm:pb-24 sm:pt-28 md:px-8">
+            <main className={`${siteWidth} ${pageBody}`}>
                 <header className="pb-6 sm:pb-8">
-                    <h1 className="font-serif text-3xl font-bold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">
-                        Notes from building software.
+                    <h1 className={pageTitle}>
+                        Notes from building software<span>.</span>
                     </h1>
-                    <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:mt-4 sm:text-base md:mt-4 md:text-lg">
+                    <p className={pageIntro}>
                         Articles on engineering, building products, and the
                         realities of running software businesses.
                     </p>
