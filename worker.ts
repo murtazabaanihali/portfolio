@@ -1,3 +1,4 @@
+import { blogCacheTag, edgeKey } from "./lib/blog/cache";
 import type { Posts, Project } from "./lib/api";
 import { canonicalOrigin as site } from "./lib/blog/config";
 import type { Post } from "./lib/blog/contract";
@@ -10,6 +11,7 @@ import {
     notFound,
     page,
     response,
+    securityHeaders,
     unavailable,
     type Env,
 } from "./worker/http";
@@ -241,23 +243,30 @@ export default {
         if (!["GET", "HEAD"].includes(request.method)) {
             return new Response("Method not allowed", {
                 status: 405,
-                headers: { Allow: "GET, HEAD" },
+                headers: { ...securityHeaders, Allow: "GET, HEAD" },
             });
         }
         const url = new URL(request.url);
         const cache = caches.default;
         // Never key the edge cache by arbitrary search terms, cookies or tracking parameters.
-        const cacheable = request.method === "GET" && !url.search;
+        const key = edgeKey(url);
         try {
-            if (cacheable) {
-                const hit = await cache.match(url.href).catch(() => undefined);
-                if (hit) return hit;
+            if (key) {
+                const hit = await cache.match(key).catch(() => undefined);
+                if (hit) return request.method === "HEAD" ? new Response(null, hit) : hit;
             }
-            const result = await route(url, env);
+            const routed = await route(key ? new URL(key) : url, env);
+            const result = new Response(routed.body, routed);
+            for (const [name, value] of Object.entries(securityHeaders))
+                result.headers.set(name, value);
+            if (!key) result.headers.set("Cache-Control", "no-store");
             if (request.method === "HEAD") return new Response(null, result);
-            if (cacheable && result.status === 200) {
+            if (key && result.status === 200) {
+                if (feeds.has(url.pathname) || url.pathname === "/api/posts" ||
+                    url.pathname === "/blog" || url.pathname.startsWith("/blog/"))
+                    result.headers.set("Cache-Tag", blogCacheTag);
                 ctx.waitUntil(
-                    cache.put(url.href, result.clone()).catch(() => undefined),
+                    cache.put(key, result.clone()).catch(() => undefined),
                 );
             }
             return result;

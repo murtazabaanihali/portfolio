@@ -1,6 +1,9 @@
+import policy from "../build/policy.txt";
 import shell from "../build/shell.html";
 import { defaultApi } from "../lib/api";
 import { jsonLd } from "../lib/blog/public";
+
+export const securityHeaders = JSON.parse(policy) as Record<string, string>;
 
 export interface Env {
     ASSETS: Fetcher;
@@ -16,7 +19,7 @@ export function response(
     return new Response(body, {
         headers: {
             "Content-Type": type + "; charset=utf-8",
-            "Cache-Control": "public, max-age=0, s-maxage=30",
+            "Cache-Control": "public, max-age=0, s-maxage=86400",
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "DENY",
             "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -64,7 +67,7 @@ export async function notFound(url: URL, env: Env) {
 export function unavailable(status = 503) {
     return new Response("Temporarily unavailable. Please retry.", {
         status,
-        headers: { "Cache-Control": "no-store", "Retry-After": "60" },
+        headers: { ...securityHeaders, "Cache-Control": "no-store", "Retry-After": "60" },
     });
 }
 

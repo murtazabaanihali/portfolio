@@ -6,7 +6,7 @@
     "workers_dev": false,
     "preview_urls": false,
     "routes": [{ "pattern": "dev.dhem.io", "custom_domain": true }],
-    "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+    "rules": [{ "type": "Text", "globs": ["**/*.html", "**/policy.txt"], "fallthrough": true }],
     "assets": {
         "directory": "build/site",
         "binding": "ASSETS",

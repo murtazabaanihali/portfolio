@@ -77,6 +77,7 @@ function cacheProjectData(kind: PageKind, data: unknown) {
 }
 
 export function storePageInCache(page: ParsedPage) {
+    if (new URLSearchParams(page.search).has("q")) return;
     const key = cacheKey(page.pathname, page.search);
     if (pageCache.has(key)) pageCache.delete(key);
     const ttl = isDynamicRoute(page.pathname) ? DYNAMIC_TTL_MS : STATIC_TTL_MS;

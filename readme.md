@@ -32,8 +32,15 @@ Keep CLI credentials out of Workers and the public build environment.
 - Dhem API: `https://api.dhem.io/api/portfolio/v1` — GET /projects, GET /posts
   (page, q, category, tag), POST /contact. Only the small project catalog and
   unfiltered first post page use Dhem Redis (60 s). Search, deep pages and arbitrary
-  filters bypass Redis. The Worker caches successful query-free reads for 30 s.
-  External project edits can take up to ~90 s to appear. No rebuild for projects or posts.
+  filters bypass Redis. The Worker caches successful public reads for 24 hours
+  at the edge, ignoring utm_* and fbclid. Only unfiltered blog pagination
+  (pages 1–9999) is cached with query parameters. Search bypasses edge caching.
+  Project edits may take up to 24 hours plus the API TTL to appear.
+- Configure BLOG_CACHE_ZONE_ID (dhem.io zone) and BLOG_CACHE_PURGE_TOKEN
+  (zone-scoped Cache Purge permission) in the local publishing CLI environment.
+  Publish, update, unpublish, delete and derive purge the portfolio-blog tag
+  after mirror sync. If missing or unsuccessful, manually purge that tag;
+  content may already be written. This does not purge public media files.
 - Articles stream publish-time HTML from the existing standalone `portfolio` R2
   bucket via BLOG_CONTENT. The metadata marker gates both HTML and raw Markdown.
   RSS, llms.txt, JSON and the blog sitemap are generated on publication. The sitemap

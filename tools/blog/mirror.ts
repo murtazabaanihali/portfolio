@@ -1,7 +1,33 @@
 import { RedisClient, SQL } from "bun";
+import { blogCacheTag } from "../../lib/blog/cache";
 import type { Entry } from "../../lib/blog/contract";
 
 const latestKey = "portfolio:v1:posts:latest";
+
+async function purgeBlog() {
+    const zone = process.env.BLOG_CACHE_ZONE_ID;
+    const token = process.env.BLOG_CACHE_PURGE_TOKEN;
+    if (!zone || !token) {
+        console.warn("Blog edge cache NOT purged: set BLOG_CACHE_ZONE_ID and BLOG_CACHE_PURGE_TOKEN. Stale pages may persist for 24h.");
+        return;
+    }
+    if (!/^[a-f0-9]{32}$/i.test(zone)) throw new Error("Invalid BLOG_CACHE_ZONE_ID");
+    const response = await fetch(
+        `https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: "Bearer " + token,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ tags: [blogCacheTag] }),
+            signal: AbortSignal.timeout(10000),
+            redirect: "error",
+        },
+    );
+    if (!response.ok || !(await response.json() as { success: boolean }).success)
+        throw new Error("Cloudflare purge failed: HTTP " + response.status);
+}
 
 // A normal publish writes only changed rows. A full derive repairs the mirror
 // from R2, including posts unpublished while the DB was unreachable.
@@ -11,6 +37,18 @@ export async function syncMirror(
     deleted?: string,
 ) {
     if (process.env.NODE_ENV === "test") return [];
+    try {
+        return await updateMirror(posts, previous, deleted);
+    } finally {
+        // R2 is already committed, even if the database or Redis failed.
+        await purgeBlog().catch((err) => {
+            console.error("Blog edge cache NOT purged. Manually purge tag " + blogCacheTag, err.message);
+            if (!process.exitCode) process.exitCode = 1;
+        });
+    }
+}
+
+async function updateMirror(posts: Entry[], previous?: Entry[], deleted?: string) {
     if (!process.env.DATABASE_URL) {
         console.warn(
             "DATABASE_URL missing: Dhem listings not updated. Run derive --yes after configuring.",
