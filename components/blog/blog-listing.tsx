@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { Loader2, X } from "lucide-react";
 
+import { saveCurrentScroll } from "@/app/navigation/scroll";
 import { Button } from "@/components/ui/button";
 import { BlogPagination } from "@/components/blog/blog-pagination";
 import {
@@ -83,6 +84,7 @@ export function BlogListing({
             const newHref = qs ? `/blog?${qs}` : "/blog";
             const currentHref = location.pathname + location.search;
             if (mode === "push" && newHref !== currentHref) {
+                saveCurrentScroll();
                 window.history.pushState({ scrollY: 0 }, "", newHref);
             } else if (newHref !== currentHref) {
                 window.history.replaceState(

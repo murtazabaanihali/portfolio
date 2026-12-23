@@ -25,7 +25,15 @@ export function restoreScrollPosition(y: number) {
     });
 }
 
+let scrollTimer: number | undefined;
+
+function cancelPendingSave() {
+    window.clearTimeout(scrollTimer);
+    scrollTimer = undefined;
+}
+
 export function saveCurrentScroll() {
+    cancelPendingSave();
     const state = (history.state ?? {}) as HistoryState;
     if (state.scrollY === window.scrollY) return;
     history.replaceState(
@@ -40,18 +48,16 @@ export function trackScroll() {
         history.scrollRestoration = "manual";
     }
 
-    // Track current scroll offset in history.state so Back/Forward restores accurately
-    let scrollRaf = 0;
+    // Browsers rate-limit history writes. Save after scrolling settles,
+    // or immediately before pushing a new entry.
     window.addEventListener(
         "scroll",
         () => {
-            if (scrollRaf) return;
-            scrollRaf = requestAnimationFrame(() => {
-                scrollRaf = 0;
-                saveCurrentScroll();
-            });
+            cancelPendingSave();
+            scrollTimer = window.setTimeout(saveCurrentScroll, 350);
         },
         { passive: true },
     );
+    window.addEventListener("popstate", cancelPendingSave);
     window.addEventListener("pagehide", saveCurrentScroll);
 }
