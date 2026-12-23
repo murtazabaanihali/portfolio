@@ -124,16 +124,6 @@ export function HeroSection() {
                 )}
             >
                 <div className="max-md:pb-[min(44vw,250px)] md:self-center md:pb-[46px] md:pt-[30px] motion-safe:[&>*]:animate-hero-arrive">
-                    <a
-                        href="#contact"
-                        className={cn(
-                            "inline-flex items-center gap-3 text-sm font-medium tracking-[-0.015em] text-muted-foreground hover:text-primary max-md:text-[13px]",
-                            themeTransition,
-                        )}
-                    >
-                        <span className="ml-1 size-[9px] rounded-full bg-[#16b477] shadow-[0_0_0_5px_#16b47720]" />
-                        Available for new projects
-                    </a>
                     <h1 className="-ml-[0.057em] mb-[clamp(22px,3svh,32px)] mt-[clamp(22px,3.2svh,35px)] text-[clamp(76px,min(8.25vw,13svh),136px)] font-[710] leading-[0.94] tracking-[-0.062em] [--hero-delay:55ms] max-[1101px]:text-[8.8vw] max-md:my-5 max-md:text-[min(17.6vw,91px)]">
                         Murtaza
                         <br />
