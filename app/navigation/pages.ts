@@ -1,3 +1,4 @@
+import { projectsDescription, projectsTitle } from "@/lib/seo";
 import type { Project } from "@/lib/api";
 import { canonicalOrigin } from "@/lib/blog/config";
 import { getImageFullURL } from "@/lib/utils";
@@ -119,8 +120,8 @@ export function getCachedPage(
             html: "",
             data: projectCatalogCache.data,
             head: buildHead(
-                "Projects",
-                "Selected web, mobile and AI projects by Murtaza Baanihali.",
+                projectsTitle,
+                projectsDescription,
                 canonicalOrigin + "/projects",
             ),
         };

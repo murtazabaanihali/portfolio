@@ -4,7 +4,7 @@ import { canonicalOrigin as site } from "./lib/blog/config";
 import type { Post } from "./lib/blog/contract";
 import { splitMarkdown } from "./lib/blog/markdown";
 import { validSlug, xml } from "./lib/blog/public";
-import { metadata } from "./lib/seo";
+import { blogMetadata, metadata, projectsDescription, projectsTitle } from "./lib/seo";
 import { renderArticle, type RelatedArticle } from "./worker/article";
 import {
     api,
@@ -115,30 +115,25 @@ async function blog(url: URL, env: Env) {
         );
     }
     const filtered = ["q", "category", "tag"].some((key) => params.has(key));
-    const canonical =
-        site +
-        "/blog" +
-        (!filtered && posts.page > 1 ? "?page=" + posts.page : "");
-    const description =
-        "Articles on engineering, building products, and the realities of running software businesses.";
-    const head = metadata({
-        title: posts.page > 1 ? "Blog – Page " + posts.page : "Blog",
-        description,
-        url: canonical,
-    });
+    const meta = blogMetadata(posts.page, filtered, !posts.data.length);
+    const { description, noindex } = meta;
+    const head = metadata(meta);
     const links = posts.data
         .map((p) => link("/blog/" + p.slug, p.title, p.description))
         .join("");
+    const previous = !filtered && posts.page > 1
+        ? `<a href="/blog${posts.page === 2 ? "" : "?page=" + (posts.page - 1)}">Newer articles</a> `
+        : "";
     const next =
         !filtered && posts.hasMore
             ? `<a href="/blog?page=${posts.page + 1}">Older articles</a>`
             : "";
     const html = page(
         head,
-        blogSkeleton(posts, description, filtered, links + next),
+        blogSkeleton(posts, description, filtered, links + previous + next),
         posts,
     );
-    if (filtered || (posts.page > 1 && !posts.data.length))
+    if (noindex)
         html.headers.set("X-Robots-Tag", "noindex, follow");
     return html;
 }
@@ -166,11 +161,9 @@ async function projects(url: URL, env: Env) {
         );
     }
     if (path === "/projects") {
-        const description =
-            "Selected web, mobile and AI projects by Murtaza Baanihali.";
         const head = metadata({
-            title: "Projects",
-            description,
+            title: projectsTitle,
+            description: projectsDescription,
             url: site + path,
         });
         const links = data

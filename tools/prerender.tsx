@@ -57,7 +57,7 @@ const shell = fillSlot(
     .replace('<div id="footer"></div>', () => renderToStaticMarkup(<Footer />));
 
 function page(path: string, title: string, description: string, body: string) {
-    const head = metadata({ title, description, url: siteUrl(path) });
+    const head = metadata({ title, description, url: siteUrl(path), noindex: path === "/404" });
     const html = fillSlot(
         shell.replace("</head>", () => head + "</head>"),
         "content",

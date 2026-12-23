@@ -154,7 +154,7 @@ export function blogSkeleton(
                 ${listSection}
             </div>
         </div>
-        <noscript>${links}</noscript>
+        <details class="mt-6"><summary>Article index</summary>${links}</details>
     </main>`;
 }
 
@@ -182,7 +182,7 @@ export function projectsSkeleton(data: Project[], links: string) {
             <span class="sr-only">Loading projects…</span>
             ${cards}
         </div>
-        <noscript>${links}</noscript>
+        <details class="mt-6"><summary>Project index</summary>${links}</details>
     </main>`;
 }
 
