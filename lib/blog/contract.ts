@@ -9,7 +9,7 @@ import { toString } from "mdast-util-to-string";
 import type { Root, RootContent } from "mdast";
 import { categories, defaultAuthor } from "./config";
 
-export const slugSchema = z
+const slugSchema = z
     .string()
     .min(1)
     .max(100)
@@ -18,7 +18,7 @@ export const slugSchema = z
         (s) => !["index", "rss", "category", "tag", "raw"].includes(s),
         "Reserved slug",
     );
-export const objectKey = z
+const objectKey = z
     .string()
     .regex(
         /^blog\/(?:posts\/[a-z0-9-]+(?:\/(?:images\/[a-zA-Z0-9_-]+\.(?:png|jpg|jpeg|webp)|cover\.(?:png|jpg|jpeg|webp)|post\.md))|manifest\.json|objects\/[a-zA-Z0-9/_-]+(?:\.[a-z0-9]+)?)$/,
@@ -37,7 +37,7 @@ export const normalizeTag = (s: string) =>
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "");
-export function safeUrl(value: string, image = false): boolean {
+function safeUrl(value: string, image = false): boolean {
     if (/^\/(?!\/)/.test(value) || (!image && value.startsWith("#")))
         return !/[\x00-\x20\\]/.test(value);
     try {
@@ -52,7 +52,7 @@ export function safeUrl(value: string, image = false): boolean {
         return false;
     }
 }
-export const postBaseSchema = z
+const postBaseSchema = z
     .object({
         version: z.literal(1),
         title: plainText.min(5).max(160),
@@ -111,7 +111,7 @@ export const postSchema = postBaseSchema.superRefine((p, ctx) => {
         });
 });
 export type Post = z.infer<typeof postSchema>;
-export const entrySchema = z
+const entrySchema = z
     .object({
         meta: postSchema,
         key: objectKey,
@@ -141,13 +141,6 @@ export const manifestSchema = z
         if (new Set(m.posts.map((p) => p.meta.slug)).size !== m.posts.length)
             ctx.addIssue({ code: "custom", message: "Duplicate slugs" });
     });
-export const inventorySchema = z
-    .object({
-        version: z.literal(1),
-        posts: z.array(entrySchema),
-        retired: z.array(z.object({ key: objectKey, at: timestamp })),
-    })
-    .strict();
 export const headSchema = z
     .object({
         version: z.literal(1),
@@ -156,14 +149,12 @@ export const headSchema = z
         inventory: objectKey,
     })
     .strict();
-export type Head = z.infer<typeof headSchema>;
-export type Inventory = z.infer<typeof inventorySchema>;
 export type Manifest = z.infer<typeof manifestSchema>;
 
-export function markdownTree(body: string): Root {
+function markdownTree(body: string): Root {
     return unified().use(remarkParse).use(remarkGfm).parse(body);
 }
-export function walk(
+function walk(
     node: Root | RootContent,
     fn: (node: Root | RootContent) => void,
 ) {

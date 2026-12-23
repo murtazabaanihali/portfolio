@@ -343,7 +343,7 @@ async function navigate(
             renderNav(destPath, destHash, true);
         }
         if (!cached) startProgress();
-        const page = cached ?? await loadPage(url, controller.signal);
+        const page = cached ?? (await loadPage(url, controller.signal));
         if (token !== navToken) return;
         if (!cached) finishProgress();
         if (!page) {

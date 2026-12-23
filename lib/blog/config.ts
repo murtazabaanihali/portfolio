@@ -75,7 +75,7 @@ export const categories = [
 export const defaultAuthor = () =>
     process.env.BLOG_AUTHOR?.trim() || "Murtaza Baanihali";
 
-export function origin(value: string | undefined, name: string): string {
+function origin(value: string | undefined, name: string): string {
     if (!value) throw new Error(`Missing ${name}`);
     const url = new URL(value);
     if (

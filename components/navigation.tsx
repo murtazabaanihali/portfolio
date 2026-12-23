@@ -88,7 +88,8 @@ export function Navigation({
         <header
             className={cn(
                 "fixed inset-x-0 top-0 transition-[background,box-shadow] [transition-duration:250ms] [transition-timing-function:ease] motion-reduce:transition-none motion-reduce:[&_*]:!transition-none",
-                scrolled && "bg-muted/[0.86] shadow-[0_1px_0_hsl(var(--foreground)/0.09)] backdrop-blur-[18px]",
+                scrolled &&
+                    "bg-muted/[0.86] shadow-[0_1px_0_hsl(var(--foreground)/0.09)] backdrop-blur-[18px]",
             )}
         >
             <nav

@@ -17,7 +17,12 @@ function shouldSkipPrefetch(): boolean {
 }
 
 function prefetch(anchor: HTMLAnchorElement) {
-    if (!anchor.isConnected || shouldSkipPrefetch() || inFlight.size >= MAX_PREFETCHES) return;
+    if (
+        !anchor.isConnected ||
+        shouldSkipPrefetch() ||
+        inFlight.size >= MAX_PREFETCHES
+    )
+        return;
     const url = isEligibleAnchor(anchor);
     if (!url || url.search) return;
 
@@ -45,8 +50,15 @@ export function setupPrefetch() {
     let timer: number | undefined;
     document.addEventListener("pointerover", (event) => {
         if (event.pointerType === "touch") return;
-        const anchor = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
-        if (!anchor || (event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget))) return;
+        const anchor = (event.target as Element).closest<HTMLAnchorElement>(
+            "a[href]",
+        );
+        if (
+            !anchor ||
+            (event.relatedTarget instanceof Node &&
+                anchor.contains(event.relatedTarget))
+        )
+            return;
         window.clearTimeout(timer);
         timer = window.setTimeout(() => {
             if (anchor.matches(":hover")) prefetch(anchor);
@@ -54,7 +66,9 @@ export function setupPrefetch() {
     });
 
     document.addEventListener("focusin", (event) => {
-        const anchor = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
+        const anchor = (event.target as Element).closest<HTMLAnchorElement>(
+            "a[href]",
+        );
         if (anchor?.matches(":focus-visible")) prefetch(anchor);
     });
 }

@@ -58,7 +58,7 @@ export type CompressOptions = {
  */
 export const DEFAULT_MAX_IMAGE_WIDTH = 1000;
 export const DEFAULT_IMAGE_QUALITY = 70;
-export const DEFAULT_IMAGE_EFFORT = 6;
+const DEFAULT_IMAGE_EFFORT = 6;
 
 export type CompressedImageResult = {
     bytes: Uint8Array;
@@ -159,7 +159,7 @@ export async function readInlineImages(
     return images;
 }
 
-export type CompressTargetResult = {
+type CompressTargetResult = {
     file: string;
     output: string;
     width: number;

@@ -10,7 +10,8 @@ const previewGradients = new Map([
     ["dhesend", blue],
     ["dhegen", pink],
 ]);
-const defaultGradients = "bg-[linear-gradient(125deg,#d4faeb,#64bbab)] group-[:nth-child(4n+2)]:bg-[linear-gradient(145deg,#adbafa,#d7c7ff)] group-[:nth-child(4n+3)]:bg-[linear-gradient(145deg,#d2eeff,#70aaca)] group-[:nth-child(4n)]:bg-[linear-gradient(145deg,#ffdde8,#c790e9)]";
+const defaultGradients =
+    "bg-[linear-gradient(125deg,#d4faeb,#64bbab)] group-[:nth-child(4n+2)]:bg-[linear-gradient(145deg,#adbafa,#d7c7ff)] group-[:nth-child(4n+3)]:bg-[linear-gradient(145deg,#d2eeff,#70aaca)] group-[:nth-child(4n)]:bg-[linear-gradient(145deg,#ffdde8,#c790e9)]";
 
 interface WorkCardProps {
     slug: string;
@@ -56,9 +57,13 @@ export function WorkCard({
                 <span className="line-clamp-2">{title}</span>
                 <ArrowUpRight className="shrink-0" />
             </Heading>
-            <p className="line-clamp-3 max-w-[57ch] leading-[1.7] text-muted-foreground">{description}</p>
+            <p className="line-clamp-3 max-w-[57ch] leading-[1.7] text-muted-foreground">
+                {description}
+            </p>
             {stack && (
-                <span className="mt-[15px] block text-sm font-[550]">{stack}</span>
+                <span className="mt-[15px] block text-sm font-[550]">
+                    {stack}
+                </span>
             )}
         </a>
     );

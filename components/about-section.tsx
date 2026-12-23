@@ -68,7 +68,10 @@ export function AboutSection() {
                                 <time className="ml-auto text-sm font-[450] tracking-[-0.01em] text-muted-foreground max-[901px]:text-xs">
                                     {dates}
                                 </time>
-                                <Plus size={20} className="group-open:rotate-45" />
+                                <Plus
+                                    size={20}
+                                    className="group-open:rotate-45"
+                                />
                             </summary>
                             <p className="mb-6 max-w-[57ch] leading-[1.7] text-muted-foreground max-md:text-[15px]">
                                 {detail}

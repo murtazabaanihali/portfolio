@@ -88,7 +88,10 @@ export function storePageInCache(page: ParsedPage) {
     }
 }
 
-export function getCachedPage(pathname: string, search: string): ParsedPage | null {
+export function getCachedPage(
+    pathname: string,
+    search: string,
+): ParsedPage | null {
     const key = cacheKey(pathname, search);
     const hit = pageCache.get(key);
     if (hit && hit.expiresAt > Date.now()) {
@@ -166,9 +169,10 @@ export function readPage(url: URL, doc: Document): ParsedPage | null {
         pathname,
         search: url.search,
         // React routes render from data, not the server's placeholder markup.
-        html: kind === "article" || kind === "policy" || kind === "html"
-            ? content.innerHTML
-            : "",
+        html:
+            kind === "article" || kind === "policy" || kind === "html"
+                ? content.innerHTML
+                : "",
         data,
         canonical,
         head: captureHead(doc),
@@ -190,7 +194,10 @@ export async function fetchPage(
 
     const html = await response.text();
     const finalUrl = response.redirected ? new URL(response.url) : url;
-    const page = readPage(finalUrl, new DOMParser().parseFromString(html, "text/html"));
+    const page = readPage(
+        finalUrl,
+        new DOMParser().parseFromString(html, "text/html"),
+    );
     if (page && response.ok) storePageInCache(page);
     return page;
 }

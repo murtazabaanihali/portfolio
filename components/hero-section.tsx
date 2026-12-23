@@ -15,7 +15,8 @@ import { homeButton, homeLocation } from "@/components/home-classes";
 import { siteWidth } from "@/lib/layout-classes";
 import { cn, getImageFullURL } from "@/lib/utils";
 
-const themeTransition = "motion-safe:transition-colors motion-safe:[transition-duration:400ms] motion-safe:[transition-timing-function:ease]";
+const themeTransition =
+    "motion-safe:transition-colors motion-safe:[transition-duration:400ms] motion-safe:[transition-timing-function:ease]";
 
 const profileIcons = new Map<string, typeof GitHubDark | typeof Linkedin>([
     ["Github", GitHubDark],
@@ -113,12 +114,16 @@ export function HeroSection() {
         >
             <Landscape />
             <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 -z-[1] h-28 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent md:hidden"
+            />
+            <div
                 className={cn(
                     siteWidth,
-                    "pb-[min(78vw,440px)] pt-[104px] md:grid md:min-h-[clamp(710px,100svh,max(770px,69vw))] md:grid-rows-[1fr_auto] md:pb-[clamp(32px,5.5svh,64px)] md:pt-[clamp(100px,13svh,140px)] md:max-[1051px]:pt-[105px] min-[2100px]:min-h-[clamp(940px,100svh,1240px)]",
+                    "pt-[104px] max-md:flex max-md:min-h-svh max-md:flex-col max-md:pb-[max(20px,env(safe-area-inset-bottom))] md:grid md:min-h-[clamp(710px,100svh,max(770px,69vw))] md:grid-rows-[1fr_auto] md:pb-[clamp(32px,5.5svh,64px)] md:pt-[clamp(100px,13svh,140px)] md:max-[1051px]:pt-[105px] min-[2100px]:min-h-[clamp(940px,100svh,1240px)]",
                 )}
             >
-                <div className="self-center md:pb-[46px] md:pt-[30px] motion-safe:[&>*]:animate-hero-arrive">
+                <div className="max-md:pb-[min(44vw,250px)] md:self-center md:pb-[46px] md:pt-[30px] motion-safe:[&>*]:animate-hero-arrive">
                     <a
                         href="#contact"
                         className={cn(
@@ -132,11 +137,16 @@ export function HeroSection() {
                     <h1 className="-ml-[0.057em] mb-[clamp(22px,3svh,32px)] mt-[clamp(22px,3.2svh,35px)] text-[clamp(76px,min(8.25vw,13svh),136px)] font-[710] leading-[0.94] tracking-[-0.062em] [--hero-delay:55ms] max-[1101px]:text-[8.8vw] max-md:my-5 max-md:text-[min(17.6vw,91px)]">
                         Murtaza
                         <br />
-                        Baanihali<span className={`text-primary ${themeTransition}`}>.</span>
+                        Baanihali
+                        <span className={`text-primary ${themeTransition}`}>
+                            .
+                        </span>
                     </h1>
                     <p className="text-[clamp(21px,2.05vw,32px)] font-[550] leading-[1.33] tracking-[-0.045em] [--hero-delay:110ms] max-[901px]:max-w-[18em] max-md:max-w-none max-md:text-[clamp(17px,4.95vw,25px)]">
                         Senior Full-Stack Developer{" "}
-                        <span className={`text-primary ${themeTransition}`}>&amp; Founder</span>
+                        <span className={`text-primary ${themeTransition}`}>
+                            &amp; Founder
+                        </span>
                     </p>
                     <p
                         className={cn(
@@ -156,7 +166,7 @@ export function HeroSection() {
                         <ResumeLink />
                     </div>
                 </div>
-                <div className="flex items-center text-sm font-medium tracking-[-0.015em] [--hero-delay:275ms] motion-safe:animate-hero-arrive max-[901px]:text-xs max-md:mt-4 max-[381px]:text-[11px]">
+                <div className="flex items-center text-sm font-medium tracking-[-0.015em] [--hero-delay:275ms] motion-safe:animate-hero-arrive max-[901px]:text-xs max-md:mt-auto max-md:text-white max-[381px]:text-[11px]">
                     <div className="flex items-center gap-[22px] [&_a]:py-2 [&_a]:transition-colors [&_a]:duration-200 [&_a]:[transition-timing-function:ease] [&_a:hover]:text-primary [&_svg]:size-[21px] [&_.developer-icons_path]:fill-current [&_.lucide-linkedin]:fill-current max-[1101px]:gap-4 max-md:gap-3.5 max-md:[&_svg]:size-[18px]">
                         {SOCIAL_LINKS.map(({ title, link }) => {
                             const Icon = profileIcons.get(title);
@@ -183,7 +193,7 @@ export function HeroSection() {
                     <span
                         className={cn(
                             homeLocation,
-                            "ml-7 border-l border-[#8696aa75] pl-[26px] max-[1101px]:ml-[18px] max-[1101px]:pl-[18px] max-md:ml-3.5 max-md:gap-1 max-md:pl-3.5 max-[381px]:ml-[9px] max-[381px]:pl-[9px]",
+                            "ml-7 border-l border-[#8696aa75] pl-[26px] max-[1101px]:ml-[18px] max-[1101px]:pl-[18px] max-md:ml-3.5 max-md:text-white max-md:gap-1 max-md:pl-3.5 max-[381px]:ml-[9px] max-[381px]:pl-[9px]",
                             themeTransition,
                         )}
                     >

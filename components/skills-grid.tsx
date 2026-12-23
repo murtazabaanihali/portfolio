@@ -54,7 +54,9 @@ export function SkillsGrid() {
                         <h3 className="text-2xl font-semibold tracking-[-.04em] sm:text-3xl">
                             {category.heading}
                         </h3>
-                        <p className="mt-2 max-w-[57ch] leading-[1.7] text-muted-foreground max-md:text-[15px]">{category.description}</p>
+                        <p className="mt-2 max-w-[57ch] leading-[1.7] text-muted-foreground max-md:text-[15px]">
+                            {category.description}
+                        </p>
                     </div>
                     <div
                         className={cn(

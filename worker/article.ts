@@ -7,7 +7,8 @@ import { renderMarkdown, type TocItem } from "./markdown";
 import { articleProseClasses } from "./prose-classes";
 
 // Scroll-driven reading progress (no JavaScript, hidden for reduced motion).
-const readingProgress = "pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2.5px] origin-left scale-x-0 bg-primary supports-[animation-timeline:scroll()]:animate-reading-progress supports-[animation-timeline:scroll()]:[animation-timeline:scroll(root)] motion-reduce:hidden";
+const readingProgress =
+    "pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2.5px] origin-left scale-x-0 bg-primary supports-[animation-timeline:scroll()]:animate-reading-progress supports-[animation-timeline:scroll()]:[animation-timeline:scroll(root)] motion-reduce:hidden";
 
 export interface RelatedArticle {
     slug: string;

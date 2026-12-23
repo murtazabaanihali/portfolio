@@ -84,8 +84,10 @@ const config = {
                 },
             },
             animation: {
-                "page-enter": "page-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) both",
-                "hero-arrive": "hero-arrive 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) backwards",
+                "page-enter":
+                    "page-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) both",
+                "hero-arrive":
+                    "hero-arrive 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) backwards",
                 glide: "glide 14s ease-in-out infinite alternate",
                 "reading-progress": "reading-progress linear both",
             },

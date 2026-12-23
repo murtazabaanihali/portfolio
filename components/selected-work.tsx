@@ -45,7 +45,10 @@ export function SelectedWork() {
                 <h2 className={`${pageTitle} max-[381px]:text-[30px]`}>
                     Selected work<span>.</span>
                 </h2>
-                <a href="/projects" className={`${homeLink} max-md:gap-1 max-md:text-sm`}>
+                <a
+                    href="/projects"
+                    className={`${homeLink} max-md:gap-1 max-md:text-sm`}
+                >
                     All projects <ArrowRight size={18} />
                 </a>
             </div>
