@@ -120,7 +120,7 @@ export function renderArticle({
                     "@type": "Person",
                     name: p.author,
                     ...(p.author === defaultAuthor
-                        ? { url: origin + "/#about" }
+                        ? { "@id": origin + "/#person", url: origin + "/" }
                         : {}),
                 },
                 datePublished: p.publishedAt,

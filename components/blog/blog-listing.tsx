@@ -3,6 +3,8 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { Loader2, X } from "lucide-react";
 
+import { applyHead, parseHead } from "@/app/navigation/metadata";
+import { blogMetadata, metadata } from "@/lib/seo";
 import { saveCurrentScroll } from "@/app/navigation/scroll";
 import { Button } from "@/components/ui/button";
 import { BlogPagination } from "@/components/blog/blog-pagination";
@@ -170,6 +172,13 @@ export function BlogListing({
     const posts = data?.data ?? [];
     const hasActiveFilters = Boolean(category || tag || debouncedSearch);
 
+    const empty = data?.page === page && !posts.length;
+    useEffect(() => {
+        if (location.pathname === "/blog") {
+            applyHead(parseHead(metadata(blogMetadata(page, hasActiveFilters, empty))));
+        }
+    }, [page, hasActiveFilters, empty]);
+
     // Featured post only shown on page 1 with no filters active
     const featured =
         !hasActiveFilters && page === 1 && posts.length > 0
@@ -286,6 +295,7 @@ export function BlogListing({
                             <BlogPagination
                                 page={page}
                                 hasMore={data?.hasMore}
+                                filtered={hasActiveFilters}
                                 isPending={isPending}
                                 onPageChange={handlePageChange}
                             />

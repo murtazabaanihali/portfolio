@@ -1,17 +1,20 @@
+import { metadata } from "@/lib/seo";
+
 const SEO_SELECTORS = [
     'link[rel="canonical"]',
     'link[rel="alternate"][type="text/markdown"]',
     'meta[name="description"]',
     'meta[name="robots"]',
     'meta[name="author"]',
-    'meta[name="twitter:card"]',
-    'meta[name="twitter:creator"]',
+    'meta[name^="twitter:"]',
+    'script[type="application/ld+json"]',
     'meta[property^="og:"]',
     'meta[property^="article:"]',
 ].join(", ");
 
 export interface HeadMeta {
     title: string;
+    schema?: string;
     nodes: Array<{ tag: "meta" | "link"; attrs: Array<[string, string]> }>;
 }
 
@@ -33,7 +36,8 @@ export function captureHead(doc: Document): HeadMeta {
         }
         nodes.push({ tag, attrs });
     });
-    return { title: doc.title, nodes };
+    const schema = doc.head.querySelector('script[type="application/ld+json"]')?.textContent;
+    return { title: doc.title, nodes, schema: schema ?? undefined };
 }
 
 export function applyHead(meta: HeadMeta) {
@@ -46,96 +50,24 @@ export function applyHead(meta: HeadMeta) {
         }
         document.head.appendChild(el);
     }
+    if (meta.schema) {
+        const script = document.createElement("script");
+        script.type = "application/ld+json";
+        script.textContent = meta.schema;
+        document.head.appendChild(script);
+    }
     announcerEl.textContent = meta.title;
 }
 
 export function buildHead(
     title: string,
     description: string,
-    canonical: string,
+    url: string,
     image?: string,
 ): HeadMeta {
-    const fullTitle = `${title} | Murtaza Baanihali`;
-    const nodes: HeadMeta["nodes"] = [
-        {
-            tag: "link",
-            attrs: [
-                ["rel", "canonical"],
-                ["href", canonical],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["name", "description"],
-                ["content", description],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["name", "robots"],
-                ["content", "max-image-preview:large"],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["property", "og:site_name"],
-                ["content", "Murtaza Baanihali"],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["property", "og:type"],
-                ["content", "website"],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["property", "og:url"],
-                ["content", canonical],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["property", "og:title"],
-                ["content", fullTitle],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["property", "og:description"],
-                ["content", description],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["name", "twitter:card"],
-                ["content", "summary_large_image"],
-            ],
-        },
-        {
-            tag: "meta",
-            attrs: [
-                ["name", "twitter:creator"],
-                ["content", "@murtazabaanihali"],
-            ],
-        },
-    ];
-    if (image) {
-        nodes.push({
-            tag: "meta",
-            attrs: [
-                ["property", "og:image"],
-                ["content", image],
-            ],
-        });
-    }
-    return { title: fullTitle, nodes };
+    return parseHead(metadata({ title, description, url, image }));
+}
+
+export function parseHead(html: string): HeadMeta {
+    return captureHead(new DOMParser().parseFromString(html, "text/html"));
 }
