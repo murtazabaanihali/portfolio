@@ -322,5 +322,5 @@ export const PROJECT_FILTER_MAP: Partial<Record<ProjectTag, string>> = {
     ai: "AI/ML",
     desktop: "Desktop Apps",
     saas: "SaaS",
-    other: "Other",
+    "open-source": "Open Source",
 };
