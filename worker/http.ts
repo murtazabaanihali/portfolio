@@ -4,6 +4,13 @@ import { defaultApi } from "../lib/api";
 import { jsonLd } from "../lib/blog/public";
 
 export const securityHeaders = JSON.parse(policy) as Record<string, string>;
+// Bust caches.default entries whenever the built HTML shell (asset hashes) changes.
+export const buildId = (() => {
+    let h = 2166136261;
+    for (let i = 0; i < shell.length; i++)
+        h = Math.imul(h ^ shell.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(36);
+})();
 
 export interface Env {
     ASSETS: Fetcher;

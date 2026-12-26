@@ -8,6 +8,7 @@ import { blogMetadata, metadata, projectsDescription, projectsTitle } from "./li
 import { renderArticle, type RelatedArticle } from "./worker/article";
 import {
     api,
+    buildId,
     notFound,
     page,
     response,
@@ -243,9 +244,12 @@ export default {
         const cache = caches.default;
         // Never key the edge cache by arbitrary search terms, cookies or tracking parameters.
         const key = edgeKey(url);
+        const cacheKey = key
+            ? `${key}${key.includes("?") ? "&" : "?"}__b=${buildId}`
+            : null;
         try {
-            if (key) {
-                const hit = await cache.match(key).catch(() => undefined);
+            if (cacheKey) {
+                const hit = await cache.match(cacheKey).catch(() => undefined);
                 if (hit) return request.method === "HEAD" ? new Response(null, hit) : hit;
             }
             const routed = await route(key ? new URL(key) : url, env);
@@ -254,12 +258,12 @@ export default {
                 result.headers.set(name, value);
             if (!key) result.headers.set("Cache-Control", "no-store");
             if (request.method === "HEAD") return new Response(null, result);
-            if (key && result.status === 200) {
+            if (cacheKey && result.status === 200) {
                 if (feeds.has(url.pathname) || url.pathname === "/api/posts" ||
                     url.pathname === "/blog" || url.pathname.startsWith("/blog/"))
                     result.headers.set("Cache-Tag", blogCacheTag);
                 ctx.waitUntil(
-                    cache.put(key, result.clone()).catch(() => undefined),
+                    cache.put(cacheKey, result.clone()).catch(() => undefined),
                 );
             }
             return result;
