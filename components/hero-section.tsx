@@ -149,7 +149,7 @@ export function HeroSection() {
                     </p>
                     <div className="mt-[clamp(26px,4svh,42px)] flex items-center gap-[15px] [--hero-delay:220ms] max-md:mt-[23px] max-md:gap-2.5">
                         <Button asChild className={homeButton}>
-                            <a href="#work">
+                            <a href="/projects">
                                 View my work <ArrowUpRight />
                             </a>
                         </Button>

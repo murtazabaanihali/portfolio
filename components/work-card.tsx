@@ -9,6 +9,7 @@ const previewGradients = new Map([
     ["ireplyy-social-automation-tool", lavender],
     ["dhesend", blue],
     ["dhegen", pink],
+    ["hush", pink],
 ]);
 const defaultGradients =
     "bg-[linear-gradient(125deg,#d4faeb,#64bbab)] group-[:nth-child(4n+2)]:bg-[linear-gradient(145deg,#adbafa,#d7c7ff)] group-[:nth-child(4n+3)]:bg-[linear-gradient(145deg,#d2eeff,#70aaca)] group-[:nth-child(4n)]:bg-[linear-gradient(145deg,#ffdde8,#c790e9)]";
